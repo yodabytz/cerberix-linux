@@ -138,6 +138,17 @@
   cursor: zoom-in;
 }
 
+.theme-catalog .theme-preview-pending {
+  display: grid;
+  place-items: center;
+  padding: .25rem;
+  color: var(--fg-dim);
+  font-size: .75rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: default;
+}
+
 .theme-catalog .theme-preview picture {
   display: block;
   width: 100%;
