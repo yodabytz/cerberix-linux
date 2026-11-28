@@ -138,6 +138,23 @@
   cursor: zoom-in;
 }
 
+.theme-catalog .theme-preview picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.theme-catalog .theme-preview img {
+  object-fit: contain;
+  object-position: center;
+  transition: filter 0.18s ease;
+}
+
+.theme-catalog .theme-preview img,
+.theme-catalog .theme-preview:hover img {
+  transform: none;
+}
+
 .theme-card-heading {
   display: flex;
   flex-wrap: wrap;
