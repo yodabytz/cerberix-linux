@@ -227,6 +227,30 @@
 .theme-install .guide-pairs { grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr); }
 .theme-install code { overflow-wrap: anywhere; }
 
+.lightbox {
+  --preview-gutter: clamp(12px, 4vw, 32px);
+  padding: var(--preview-gutter);
+}
+
+.lightbox figure {
+  max-width: min(280px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+}
+
+.lightbox figure picture {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lightbox figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: calc(100vh - 2 * var(--preview-gutter) - 6rem);
+  max-height: calc(100dvh - 2 * var(--preview-gutter) - 6rem);
+}
+
 @media (max-width: 980px) {
   .theme-catalog .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
