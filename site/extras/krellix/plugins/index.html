@@ -32,6 +32,7 @@
       <h1>Krellix plugins</h1>
       <p>All 14 optional panels have direct downloads for Windows x64, Cerberix/Arch, Ubuntu 24.04 (amd64), and Fedora 43 and 44 (x86-64). On Linux, use the <a href="/extras/#repo-setup">signed repositories</a> if you want dependencies and updates handled by your package manager.</p>
       <p>On Windows, close Krellix, extract the .zip file, and follow its README. Older standalone installers check the exact host preview listed below. Keep your newer host installed and read the compatibility notes before upgrading.</p>
+      <p>On macOS, download the plugin for your Mac's architecture and the current core app. Quit Krellix, create <code>~/.config/krellix/plugins/</code> if needed, and extract the entire archive there. The <code>.sig</code> alongside each download is its Cerberix signature. Do not edit the signed app bundle. If you are upgrading from a Mac bundle that included plugins, install the ones you use before switching to the new app so they can reuse your existing settings.</p>
       <p><a class="card-link" href="/extras/krellix/#downloads">Download Krellix</a> <a class="card-link" href="https://repo.cerberix.org/windows/index.html">Windows install notes, signatures, and source archives</a></p>
       <div class="author-actions">
         <a class="btn btn-primary" href="#build-a-plugin">Build a plugin</a>
@@ -45,22 +46,23 @@
         <article class="feature-card" id="krelltheme">
           <h3>KrellTheme <small>0.1.0 preview</small></h3>
           <p>Rotate through selected themes in the background, alphabetically or shuffled, from once a minute to once a day. KrellTheme adds no panel and keeps your startup theme.</p>
-          <p>Each preview includes a matching Krellix app. Extract it separately and follow its README, then open <strong>Settings &rarr; Plugins &rarr; KrellTheme</strong>. The regular Krellix downloads are unchanged.</p>
+          <p>Open <strong>Settings &rarr; Plugins &rarr; KrellTheme</strong> after installation. The older Ubuntu preview includes a matching test app; the macOS downloads contain only the plugin.</p>
           <div class="card-actions">
             <a class="card-link" href="https://repo.cerberix.org/tgz/x86_64/krellix-krelltheme-0.1.0-preview-linux-x86_64.tar.gz">Ubuntu 24.04 x86-64 preview</a>
             <a class="card-link" href="https://repo.cerberix.org/tgz/x86_64/krellix-krelltheme-0.1.0-preview-linux-x86_64.tar.gz.sig">Linux signature</a>
-            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krelltheme-0.1.0-preview-macos-x86_64.tar.gz">Intel macOS preview</a>
-            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krelltheme-0.1.0-preview-macos-x86_64.tar.gz.sig">macOS signature</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krelltheme-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krelltheme-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/source/krellix-krelltheme-0.1.0-preview-source-fd64851.tar.gz">Source tar.gz</a>
             <a class="card-link" href="https://repo.cerberix.org/source/krellix-krelltheme-0.1.0-preview-source-fd64851.tar.gz.sig">Source signature</a>
           </div>
           <p>Windows and FreeBSD builds have not been verified. No binaries are offered for them yet.</p>
         </article>
         <article class="feature-card">
-          <h3>KrellTop</h3><p>See the processes using the most CPU or memory, locally or on a remote host. Included in the current Intel Mac bundle and Windows preview.6.</p>
+          <h3>KrellTop</h3><p>See the processes using the most CPU or memory, locally or on a remote host.</p>
           <div class="card-actions">
-            <a class="card-link" href="/extras/krellix/#downloads">Get the macOS app with KrellTop</a>
-            <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krelltop-0.1.4-windows.2-x86_64.zip">Download for Windows (preview.2)</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krelltop-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krelltop-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
+            <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krelltop-0.1.4-windows.2-preview.19-x86_64.zip">Download for Windows (preview.19)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krelltop-0.1.2-3-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krelltop/krellix-krelltop_0.1.2-3_amd64.deb">Ubuntu DEB</a>
             <a class="card-link" href="https://repo.cerberix.org/rpm/x86_64/krellix-krelltop-0.1.2-3.fc43.x86_64.rpm">Fedora RPM</a>
@@ -69,7 +71,8 @@
         <article class="feature-card" id="krellhealth">
           <h3>KrellHealth</h3><p>Summarizes health checks and shows warnings from the monitored system. Hover for check details. Themes can replace the <a href="/extras/krellix/themes/#theme-health-heart">healthy heart artwork</a>.</p>
           <div class="card-actions">
-            <a class="card-link" href="/extras/krellix/#downloads">Get the macOS bundle</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellhealth-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellhealth-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellhealth-0.1.1-windows.4-preview.19-x86_64.zip">Download for Windows (preview.19)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellhealth-0.1.2-5-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellhealth/krellix-krellhealth_0.1.2-5_amd64.deb">Ubuntu DEB</a>
@@ -88,6 +91,8 @@
         <article class="feature-card">
           <h3>KrellBluetooth</h3><p>Shows Bluetooth adapter status, connected devices, and battery levels where the device reports them.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellbluetooth-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellbluetooth-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellbluetooth-0.1.2-windows.1-x86_64.zip">Download for Windows (preview.2)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellbluetooth-0.1.2-29-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix/krellix-krellbluetooth_0.1.2-29_amd64.deb">Ubuntu DEB</a>
@@ -97,6 +102,8 @@
         <article class="feature-card">
           <h3>KrellPkg</h3><p>Shows available updates for the supported package manager, including WinGet on Windows.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellpkg-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellpkg-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellpkg-0.1.2-windows.1-x86_64.zip">Download for Windows (preview.2)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellpkg-0.1.2-1-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellpkg/krellix-krellpkg_0.1.2-1_amd64.deb">Ubuntu DEB</a>
@@ -106,6 +113,8 @@
         <article class="feature-card">
           <h3>KrellStack</h3><p>Summarizes containers and their status on local or supported remote systems.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellstack-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellstack-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellstack-0.1.1-windows.3-x86_64.zip">Download for Windows (preview.2)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellstack-0.1.2-1-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellstack/krellix-krellstack_0.1.2-1_amd64.deb">Ubuntu DEB</a>
@@ -115,6 +124,8 @@
         <article class="feature-card">
           <h3>KrellMail</h3><p>Shows unread mail counts for POP3 and IMAP accounts and checks every minute by default. Click the envelope to open your default mail app without starting a draft. In Settings &rarr; Plugins &rarr; Krellmail, choose the white Envelope, Envelope with Tux, or Follow Theme. Included in the current Mac bundle.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellmail-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellmail-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellmail-0.1.7-windows.4-preview.19-x86_64.zip">Download for Windows (preview.19)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellmail-0.1.1-7-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellmail/krellix-krellmail_0.1.1-7_amd64.deb">Ubuntu DEB</a>
@@ -124,6 +135,8 @@
         <article class="feature-card">
           <h3>Krelldacious</h3><p>Controls Audacious playback and volume from the monitor panel.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krelldacious-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krelldacious-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krelldacious-0.1.0-windows.1-x86_64.zip?release=0.1.0-windows.1">Download for Windows (preview.3)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krelldacious-0.1.1-1-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krelldacious/krellix-krelldacious_0.1.1-1_amd64.deb">Ubuntu DEB</a>
@@ -133,6 +146,8 @@
         <article class="feature-card">
           <h3>KrellStock</h3><p>Shows Yahoo Finance stock and cryptocurrency quotes for your watchlist.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellstock-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellstock-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellstock-0.1.2-windows.3-x86_64.zip?release=0.1.2-windows.3">Download for Windows (preview.6)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellstock-0.1.2-21-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellstock/krellix-krellstock_0.1.2-21_amd64.deb">Ubuntu DEB</a>
@@ -142,6 +157,8 @@
         <article class="feature-card">
           <h3>KrellWeather</h3><p>Shows METAR temperature and conditions with native vector icons. Choose Color, Theme, or Monochrome in KrellWeather settings. Theme mode can use custom artwork for individual conditions.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellweather-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellweather-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellweather-0.1.2-windows.1-x86_64.zip">Download for Windows (preview.8)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellweather-0.1.1-4-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellweather/krellix-krellweather_0.1.1-4_amd64.deb">Ubuntu DEB</a>
@@ -151,6 +168,8 @@
         <article class="feature-card">
           <h3>KrellWire</h3><p>Scrolls RSS and Atom headlines with links to the original articles.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellwire-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellwire-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellwire-0.1.0-windows.1-x86_64.zip?release=0.1.0-windows.1">Download for Windows (preview.6)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellwire-0.1.1-2-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellwire/krellix-krellwire_0.1.1-2_amd64.deb">Ubuntu DEB</a>
@@ -160,6 +179,8 @@
         <article class="feature-card">
           <h3>KrellSpectrum</h3><p>Visualizes audio playback as a spectrum, waveform, or another selected mode.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellspectrum-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellspectrum-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellspectrum-0.1.0-windows.1-x86_64.zip?release=0.1.0-windows.1">Download for Windows (preview.6)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellspectrum-0.1.2-1-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellspectrum/krellix-krellspectrum_0.1.2-1_amd64.deb">Ubuntu DEB</a>
@@ -169,6 +190,8 @@
         <article class="feature-card">
           <h3>KrellKam</h3><p>Displays photos, camera snapshots, and live stream frames. YouTube mode needs yt-dlp, FFmpeg, and a supported JavaScript runtime.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellkam-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellkam-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellkam-0.1.0-windows.1-x86_64.zip?release=0.1.0-windows.1">Download for Windows (preview.6)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellkam-0.1.1-2-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellkam/krellix-krellkam_0.1.1-2_amd64.deb">Ubuntu DEB</a>
@@ -178,6 +201,8 @@
         <article class="feature-card">
           <h3>KrellMoon</h3><p>Shows the current moon phase offline, with artwork and a hemisphere setting.</p>
           <div class="card-actions">
+            <a class="card-link" href="https://repo.cerberix.org/macos/x86_64/krellix-krellmoon-0.1.2-20261129.20-Darwin-x86_64.tar.gz">macOS Intel</a>
+            <a class="card-link" href="https://repo.cerberix.org/macos/arm64/krellix-krellmoon-0.1.2-20261129.6.1-Darwin-arm64.tar.gz">macOS Apple silicon</a>
             <a class="card-link" href="https://repo.cerberix.org/windows/krellix-krellmoon-0.1.0-windows.1-x86_64.zip?release=0.1.0-windows.1">Download for Windows (preview.6)</a>
             <a class="card-link" href="https://repo.cerberix.org/x86_64/krellix-krellmoon-0.1.1-2-x86_64.pkg.tar.zst">Arch tarball</a>
             <a class="card-link" href="https://repo.cerberix.org/debian/pool/main/k/krellix-krellmoon/krellix-krellmoon_0.1.1-2_amd64.deb">Ubuntu DEB</a>
