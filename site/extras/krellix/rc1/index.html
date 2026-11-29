@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krellix 1.0 RC1 is here | Cerberix Linux</title>
+  <meta name="description" content="Meet the first release candidate for Krellix 1.0. Try the compact system monitor on Linux, macOS, or Windows and help test the final stretch." />
+  <meta property="og:title" content="Krellix 1.0 RC1 is here" />
+  <meta property="og:description" content="Your workstation and servers at a glance. Try Krellix 1.0 RC1 and help shape the final release." />
+  <meta property="og:url" content="https://cerberix.org/extras/krellix/rc1/" />
+  <link rel="canonical" href="https://cerberix.org/extras/krellix/rc1/" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Cormorant+Garamond:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .rc-hero { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(1.5rem, 5vw, 4rem); }
+    .rc-themes { display: flex; align-items: end; justify-content: center; gap: clamp(1rem, 4vw, 2.25rem); padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: radial-gradient(ellipse at 50% 20%, rgba(130, 170, 255, .15), transparent 85%), var(--bg-darker); }
+    .rc-themes img { display: block; height: clamp(230px, 28vw, 360px); width: auto; margin: 0 auto .75rem; }
+    .rc-themes figcaption { text-align: center; font: .8rem var(--font-mono); color: var(--fg-dim); }
+    .rc-hero .author-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+    @media (max-width: 720px) { .rc-hero { grid-template-columns: 1fr; } .rc-themes { justify-self: start; } }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="nav">
+    <a class="brand" href="/"><span class="brand-name">Cerberix</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="/blog/">Blog</a>
+      <a href="/extras/krellix/">Krellix</a>
+      <a href="/extras/krellix/themes/">Themes</a>
+      <a href="https://github.com/yodabytz/krellix/issues">Report a bug</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero rc-hero">
+      <div>
+        <div class="crumbs"><a href="/">Home</a> / <a href="/extras/krellix/">Krellix</a> / 1.0 RC1</div>
+        <div class="eyebrow">Krellix &middot; November 29, 2026</div>
+        <h1>Krellix 1.0 RC1 is here.</h1>
+        <p>Your desktop. Your servers. One glance. Krellix brings the spirit of GKrellM to a compact, themeable monitor for today's desktops, and this is our first candidate for 1.0.</p>
+        <div class="author-actions">
+          <a class="btn btn-primary" href="#rc-downloads">Try the release candidate</a>
+          <a class="btn btn-ghost" href="/extras/krellix/#downloads">Keep the current release</a>
+        </div>
+        <div class="tag-list"><span class="tag">Opt-in pre-release</span><span class="tag">Native Mac builds</span><span class="tag">Plugins are optional</span></div>
+      </div>
+      <div class="rc-themes" aria-label="Krellix theme screenshots">
+        <figure><a href="/extras/krellix/themes/#theme-aetherium"><img src="/images/krellix/themes/aetherium-1.0.png" width="480" height="1992" alt="Krellix in copper and amber with the Aetherium theme" /></a><figcaption>Aetherium</figcaption></figure>
+        <figure><a href="/extras/krellix/themes/#theme-mmd3"><img src="/images/krellix/themes/mmd3-1.6-compact.png" width="240" height="1484" alt="Krellix with metallic chrome and recessed blue charts in MMD3" /></a><figcaption>MMD3</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="features" aria-labelledby="highlights" style="padding-top: 0;">
+      <div class="section-head"><h2 id="highlights">A small monitor with a lot to show</h2></div>
+      <div class="feature-grid">
+        <article class="feature-card"><h3>Watch the whole setup</h3><p>Keep a local dashboard beside your remote servers. Each window remembers its own theme, position, and monitor settings. Remote windows show the selected machine's data, not your desktop's.</p></article>
+        <article class="feature-card"><h3>Make it look like yours</h3><p>Switch themes, resize charts, and change your CPU or disk views without restarting. From translucent glass to a classic meter stack, the <a href="/extras/krellix/themes/">theme gallery</a> gives you a place to start.</p></article>
+        <article class="feature-card"><h3>Install only what you want</h3><p>CPU, disks, network, memory, and other built-in monitors are ready out of the box. Optional panels like mail, weather, and top processes are separate downloads.</p></article>
+      </div>
+    </section>
+
+    <section class="features" id="rc-downloads" aria-labelledby="downloads-title" style="padding-top: 0;">
+      <div class="section-head"><h2 id="downloads-title">Get 1.0 RC1</h2><p>These are signed, opt-in builds. The normal repositories and existing downloads stay where they are.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><h3>Cerberix / Arch</h3><p>x86-64 pacman package.</p><a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/arch/x86_64/krellix-1.0.0rc1-1-x86_64.pkg.tar.zst">Download pacman package</a></article>
+        <article class="feature-card"><h3>Ubuntu 24.04</h3><p>amd64 DEB package.</p><a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/apt/pool/main/k/krellix/krellix_1.0.0~rc1-1_amd64.deb">Download DEB</a></article>
+        <article class="feature-card"><h3>Fedora 43 and 44</h3><p>x86-64 RPM package, tested on both releases.</p><a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/rpm/x86_64/krellix-1.0.0~rc1-1.fc43.x86_64.rpm">Download RPM</a></article>
+        <article class="feature-card"><h3>macOS Intel</h3><p>Requires macOS 12 Monterey or later. No optional plugins bundled.</p><a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/macos/x86_64/krellix-1.0.0-rc1-Darwin-x86_64-selfcontained.dmg">Download Intel DMG</a></article>
+        <article class="feature-card"><h3>macOS Apple silicon <small>preview</small></h3><p>Native ARM64 build for macOS 15 Sequoia or later. No Rosetta needed.</p><a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/macos/arm64/krellix-1.0.0-rc1-Darwin-arm64-selfcontained.dmg">Download ARM64 DMG</a></article>
+        <article class="feature-card"><h3>Windows x64 <small>preview</small></h3><p>Portable ZIP. Extract it to a new directory. Use RC-matched plugins rather than overwriting an earlier preview.</p><a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/windows/krellix-1.0.0-rc1-windows-x86_64.zip">Download Windows ZIP</a></article>
+      </div>
+      <p><a class="card-link" href="https://github.com/yodabytz/krellix/releases/tag/v1.0.0-rc1">GitHub release and optional RC plugins</a> <a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/source/krellix-1.0.0-rc1-source.tar.gz">Tagged source</a> <a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/SHA256SUMS">Checksums and file paths</a> <a class="card-link" href="https://repo.cerberix.org/testing/krellix/1.0.0-rc1/SHA256SUMS.sig">Checksum signature</a></p>
+      <details>
+        <summary>Install optional RC plugins</summary>
+        <p>On macOS, quit Krellix and extract a matching architecture's plugin archive into <code>~/.config/krellix/plugins/</code>. Keep its helper files and artwork together. On Windows, the RC has matching KrellTop, KrellMail, and KrellWeather ZIPs; quit the app and extract the desired DLLs into <code>%LOCALAPPDATA%\krellix\plugins</code> in your test account. Reopen Krellix and enable the plugins you want.</p>
+      </details>
+      <details>
+        <summary>Opt-in package repository addresses</summary>
+        <p>See <a href="/extras/#repo-setup">repository signing-key setup</a> first. Use a test system or take a backup; these feeds are not the normal release channels.</p>
+        <ul>
+          <li>pacman: <code>[krellix-testing]</code>, server <code>https://repo.cerberix.org/testing/krellix/1.0.0-rc1/arch/$arch</code>. Require signatures for packages and the database.</li>
+          <li>APT: <code>https://repo.cerberix.org/testing/krellix/1.0.0-rc1/apt</code>, suite <code>rc1</code>, component <code>main</code>, architecture <code>amd64</code>. Use the Cerberix signing key with <code>Signed-By</code>.</li>
+          <li>DNF: <code>https://repo.cerberix.org/testing/krellix/1.0.0-rc1/rpm/x86_64/</code>. Set <code>gpgcheck=1</code> and <code>repo_gpgcheck=1</code>. Leave the test repository disabled unless you intend to use it.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="features" aria-labelledby="test-title" style="padding-top: 0;">
+      <div class="section-head"><h2 id="test-title">Help us finish 1.0</h2></div>
+      <p>Back up your settings before upgrading, or use a separate test account if you want to keep your normal install untouched. Start a local window and a remote one, change a CPU layout or theme while they're running, and see what happens after a network interruption. Leave them running overnight if you can.</p>
+      <p>Apple silicon and Windows still need more real-desktop testing. On macOS, the app is not Apple-notarized. This candidate is for the desktop client; you do not need to replace a running <code>krellixd</code> to try it.</p>
+      <p>If something breaks, tell us the OS, architecture, theme, and plugins you were using. Include the steps to repeat it, but remove any private hostnames, logs with account details, or credentials.</p>
+      <a class="btn btn-primary" href="https://github.com/yodabytz/krellix/issues">Report an RC issue</a>
+    </section>
+  </main>
+</body>
+</html>

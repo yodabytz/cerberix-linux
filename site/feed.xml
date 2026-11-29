@@ -6,7 +6,7 @@
     <atom:link href="https://cerberix.org/feed.xml" rel="self" type="application/rss+xml" />
     <description>Release notes, security advisories, and project updates for Cerberix Linux.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 26 Apr 2026 09:00:00 -0400</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 09:00:00 -0400</lastBuildDate>
     <generator>Cerberix blog generator</generator>
     <image>
       <url>https://cerberix.org/favicon.svg</url>
@@ -14,6 +14,25 @@
       <link>https://cerberix.org/</link>
     </image>
 
+    <item>
+      <title>Krellix 1.0 RC1 is here</title>
+      <link>https://cerberix.org/blog/2026-11-29-krellix-1-0-rc1/</link>
+      <guid isPermaLink="true">https://cerberix.org/blog/2026-11-29-krellix-1-0-rc1/</guid>
+      <pubDate>Sun, 29 Nov 2026 09:00:00 -0400</pubDate>
+      <description>Try the first release candidate for the compact, themeable desktop and server monitor. Existing downloads and update channels stay unchanged.</description>
+      <content:encoded><![CDATA[<p><strong>Your desktop. Your servers. One glance.</strong> The first release candidate for
+Krellix 1.0 is ready to try. It brings the spirit of GKrellM to a compact,
+themeable monitor that can watch your own machine and remote servers side by side.</p>
+<p><a href="https://cerberix.org/extras/krellix/rc1/">Get Krellix 1.0 RC1 and see the release highlights</a>.
+The release includes signed pacman, DEB, and RPM packages, native Intel and
+Apple silicon Mac builds, and a portable Windows preview. Optional plugins
+are separate downloads. This is an opt-in test release, not a replacement for
+your current update channel.</p>
+<p>The final stretch to 1.0 is about finding the bugs that only show up in daily
+use. Try your own themes and settings, leave a local and remote window running,
+and check what happens after a reconnect. If you hit a problem,
+<a href="https://github.com/yodabytz/krellix/issues">let us know on GitHub</a>.</p>]]></content:encoded>
+    </item>
     <item>
       <title>krellix remote-mode fixes, and the docker0 puzzle</title>
       <link>https://cerberix.org/blog/2026-04-26-krellix-remote-mode-and-docker0/</link>
