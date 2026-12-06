@@ -11,11 +11,13 @@ SCRIPT = Path(__file__).resolve().parents[1] / "rootfs/usr/local/bin/cerberix-sh
 tree = ast.parse(SCRIPT.read_text())
 
 
-def functions(command, ufw_config="ENABLED=yes\n"):
-    names = {"check_firewall", "check_vpn", "vpn_action", "check_updates", "check_audit", "check_ssh"}
+def functions(command, ufw_config="ENABLED=yes\n", probe=None):
+    names = {"check_firewall", "check_vpn", "vpn_action", "check_updates", "check_audit", "check_ssh",
+             "check_connection"}
     code = ast.Module(body=[node for node in tree.body
                            if isinstance(node, ast.FunctionDef) and node.name in names], type_ignores=[])
-    scope = {"run_cmd": Mock(side_effect=command), "re": re, "open": mock_open(read_data=ufw_config)}
+    scope = {"run_cmd": Mock(side_effect=command), "run_probe": Mock(side_effect=probe),
+             "re": re, "open": mock_open(read_data=ufw_config)}
     exec(compile(code, str(SCRIPT), "exec"), scope)
     return scope
 
@@ -69,6 +71,33 @@ class ShieldTest(unittest.TestCase):
         scope = functions(lambda _: (0, ""))
         self.assertIsNone(scope["vpn_action"]())
         self.assertEqual(scope["check_vpn"](), ("warn", "Tunnel down"))
+
+    def test_connection_does_not_try_https_when_name_lookup_fails(self):
+        scope = functions(None, probe=[(2, "")])
+        self.assertEqual(scope["check_connection"]()[:3], ("Failed", "Not run", "Name lookup failed"))
+        scope["run_probe"].assert_called_once_with(["getent", "ahosts", "cerberix.org"], 5)
+
+    def test_connection_checks_https_with_tls_verification_and_a_deadline(self):
+        scope = functions(None, probe=[(0, "192.0.2.1"), (0, "200")])
+        self.assertEqual(scope["check_connection"]()[:3], ("Resolved", "Responded", "Connection check passed"))
+        argv, timeout = scope["run_probe"].call_args.args
+        self.assertEqual(argv[:2], ["curl", "-q"])
+        self.assertIn("--max-time", argv)
+        self.assertNotIn("--insecure", argv)
+        self.assertEqual(argv[-1], "https://cerberix.org/")
+        self.assertEqual(timeout, 8)
+
+    def test_connection_distinguishes_https_failures(self):
+        for curl_result, state, finding in [
+            ((0, "503"), "HTTP 503", "Server returned an error"),
+            ((28, "000"), "Timed out", "HTTPS did not respond"),
+            ((60, "000"), "TLS error", "Secure connection failed"),
+            ((7, "000"), "Failed", "HTTPS did not respond"),
+            ((None, ""), "Unavailable", "HTTPS check unavailable"),
+        ]:
+            with self.subTest(curl_result=curl_result):
+                scope = functions(None, probe=[(0, "192.0.2.1"), curl_result])
+                self.assertEqual(scope["check_connection"]()[:3], ("Resolved", state, finding))
 
 
 if __name__ == "__main__":

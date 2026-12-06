@@ -56,6 +56,16 @@ sudo cerberix-install
 The installer is a single Bash script. UEFI and BIOS both supported.
 About six minutes on modern hardware.
 
+### Desktop
+
+- **Window Snapping:** Search the XFCE applications menu for Window Snapping.
+  Drag windows to an edge or corner, or use Super and a numpad arrow with
+  Num Lock off. Change key bindings in Window Manager > Keyboard.
+- **Control Room:** Click the Cerberix Shield tray icon for firewall, VPN,
+  updates, and other system checks. **Check connection** looks up
+  `cerberix.org` and makes an HTTPS request only when clicked. This tests
+  reachability, not whether traffic is protected by a VPN.
+
 ---
 
 ## Repository contents

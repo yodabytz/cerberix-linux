@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Window Snapping
+Comment=Find XFCE window tiling shortcuts and learn to snap windows
+Exec=/usr/local/bin/cerberix-window-snapping
+TryExec=/usr/local/bin/cerberix-window-snapping
+Icon=preferences-system-windows
+Terminal=false
+Categories=Settings;DesktopSettings;
+OnlyShowIn=XFCE;
+Keywords=tiling;tile;snap;keyboard;shortcuts;

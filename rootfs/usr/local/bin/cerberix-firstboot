@@ -15,13 +15,15 @@ ICON_ARG=""
 
 zenity --info $ICON_ARG \
     --title="Welcome to Cerberix Linux" \
-    --width=460 --height=300 \
+    --width=460 --height=350 \
     --text="<b>Welcome to Cerberix Linux</b>
 
-<i>Cerberix Shield</i> in your system tray shows your current
-firewall and VPN status. A fresh install enables the UFW
-firewall and schedules a rootkit check. SSH is not started
-automatically. VPN connections require a profile you supply.
+Open <b>Cerberix Shield</b> in the system tray to see firewall and VPN
+status or check your connection. A fresh install enables UFW and
+schedules a rootkit check. SSH stays off until you enable it.
+
+<b>Arrange your windows:</b> Drag a window to a screen edge, or look
+for <b>Window Snapping</b> in the applications menu for shortcuts.
 
 <i>Cerberix Connect</i> pairs with the firewall appliance
 if you run one (optional).

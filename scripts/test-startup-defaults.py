@@ -47,6 +47,33 @@ class StartupDefaults(unittest.TestCase):
             s = (ROOT / name).read_text()
             self.assertIn("/check-image-state.sh", s)
             self.assertLess(s.index("/check-image-state.sh"), s.index("cp -a"))
+    def test_snapping_guide_is_in_iso_and_installed_menu(self):
+        launcher = ROOT / "rootfs/usr/share/applications/cerberix-window-snapping.desktop"
+        script = ROOT / "rootfs/usr/local/bin/cerberix-window-snapping"
+        self.assertTrue(os.access(script, os.X_OK))
+        self.assertIn("Exec=/usr/local/bin/cerberix-window-snapping\n", launcher.read_text())
+        build = (ROOT / "distro/build-iso.sh").read_text()
+        self.assertIn('["/usr/local/bin/cerberix-window-snapping"]="0:0:0755"', build)
+        self.assertIn("cp /usr/share/applications/cerberix-*.desktop", build)
+        self.assertIn("Window Snapping", (script.parent / "cerberix-firstboot").read_text())
+        subprocess.run(["bash", "-n", str(script)], check=True)
+    def test_snapping_guide_opens_settings_only_on_accept(self):
+        script = ROOT / "rootfs/usr/local/bin/cerberix-window-snapping"
+        with tempfile.TemporaryDirectory() as tmp:
+            test_dir = pathlib.Path(tmp)
+            opened = test_dir / "opened"
+            for name, body in (
+                ("zenity", 'exit "$DIALOG_RESULT"\n'),
+                ("xfwm4-settings", 'touch "$OPENED"\n'),
+            ):
+                command = test_dir / name
+                command.write_text("#!/bin/sh\n" + body)
+                command.chmod(0o755)
+            env = {**os.environ, "PATH": f"{tmp}:{os.defpath}", "OPENED": str(opened)}
+            subprocess.run(["bash", str(script)], env={**env, "DIALOG_RESULT": "1"}, check=True)
+            self.assertFalse(opened.exists())
+            subprocess.run(["bash", str(script)], env={**env, "DIALOG_RESULT": "0"}, check=True)
+            self.assertTrue(opened.exists())
     def test_installer_copies_retention(self):
         build = (ROOT / "distro/build-iso.sh").read_text()
         generated = build.split("<< 'INSTEOF'\n", 1)[1].split("\nINSTEOF", 1)[0]

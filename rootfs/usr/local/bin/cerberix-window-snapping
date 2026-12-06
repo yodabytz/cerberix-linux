@@ -1,0 +1,15 @@
+#!/bin/bash
+
+if zenity --question --title="Window Snapping" --width=445 \
+    --icon=preferences-system-windows --default-cancel \
+    --ok-label="Open Window Manager" --cancel-label="Close" \
+    --text='<b>Put two windows side by side</b>
+
+Drag a window by its title bar to the left or right edge of the screen. Drag it into a corner to use a quarter of the screen.
+
+<b>Use the keyboard</b>
+With Num Lock off, hold <b>Super</b> (the Windows key) and press a numpad arrow. The numpad corner keys snap to corners.
+
+No numpad, or using your own shortcuts? Open <b>Window Manager</b>, select <b>Keyboard</b>, and look for actions starting with <b>Tile window</b>.'; then
+    exec xfwm4-settings
+fi

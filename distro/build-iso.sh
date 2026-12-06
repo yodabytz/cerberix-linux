@@ -82,6 +82,7 @@ sed -i '/^)$/i\
   ["/usr/local/bin/cerberix-rkhunter-check"]="0:0:0755"\
   ["/usr/local/bin/cerberix-shield"]="0:0:0755"\
   ["/usr/local/bin/cerberix-update"]="0:0:0755"\
+  ["/usr/local/bin/cerberix-window-snapping"]="0:0:0755"\
   ["/usr/local/bin/grep"]="0:0:0755"\
   ["/usr/local/bin/egrep"]="0:0:0755"\
   ["/usr/local/bin/fgrep"]="0:0:0755"' "${ARCHISO_PROFILE}/profiledef.sh"
