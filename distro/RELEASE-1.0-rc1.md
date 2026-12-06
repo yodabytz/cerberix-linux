@@ -45,6 +45,20 @@ test repository as needed. On a test clone, add the RC repository above
 the distro identity and packaged defaults but does not yet migrate the
 unpackaged desktop tools from a pre-1.0 installation.
 
+The signed, opt-in package repository is separate from the default repo:
+
+```ini
+[cerberix-rc]
+SigLevel = Required
+Server = https://repo.cerberix.org/testing/cerberix/1.0-rc1/$arch/
+```
+
+On a disposable QEMU guest installed from 0.1.3, the signed upgrade and
+subsequent UEFI reboot passed. Test fixtures in the user's home, XFCE settings,
+UFW rules, and the WireGuard profile matched their pre-upgrade hashes after
+reboot. The upgrade preserved the old installation's disabled UFW service;
+enabling UFW by default is a fresh-install policy, not an upgrade override.
+
 ## Publish gates
 
 - Boot the signed ISO through both UEFI and BIOS firmware, and install onto
