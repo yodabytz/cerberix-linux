@@ -3,6 +3,12 @@
 Keep the stable ISO, package repository, and current users on their existing
 channel. Do not update or snapshot a user's working VM to test the candidate.
 
+The signed x86-64 candidate is available as an
+[ISO](https://cerberix.org/download/testing/1.0-rc1/cerberix-linux-1.0-rc1-x86_64.iso),
+with a [SHA-256 checksum](https://cerberix.org/download/testing/1.0-rc1/cerberix-linux-1.0-rc1-x86_64.iso.sha256)
+and [detached signature](https://cerberix.org/download/testing/1.0-rc1/cerberix-linux-1.0-rc1-x86_64.iso.sig).
+The full public ISO was downloaded and compared with the signed local artifact.
+
 ## Build
 
 Verify the signed `cerberix-startup-defaults` package against the Cerberix
@@ -67,7 +73,7 @@ Both booted from their installed GRUB without the ISO, started LightDM, kept
 SSH disabled, and had UFW active. In both guests, Shield's action selected the
 same `wg-quick` service to stop and restart. Test traffic through the WireGuard
 peer resumed; DNS and HTTPS worked with UFW still active. The XFCE welcome
-dialog was verified in the BIOS guest. Seventeen automated checks also passed.
+dialog was verified in both guests. Seventeen automated checks also passed.
 
 This is a test release, not a claim of Secure Boot or physical hardware
 compatibility. A real USB install and packaging of pre-1.0 desktop tools for
