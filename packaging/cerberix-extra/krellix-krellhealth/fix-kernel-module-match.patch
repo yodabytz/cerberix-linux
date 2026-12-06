@@ -67,17 +67,18 @@
      addLocalChecks();
  
      if (haveCommand(QStringLiteral("systemctl")))
-@@ -238,7 +260,8 @@
+@@ -238,7 +260,9 @@
      if (haveCommand(QStringLiteral("journalctl")))
          m_pendingJobs << CheckJob{QStringLiteral("journal"), QStringLiteral("journal"),
                                    QStringLiteral("journalctl"), {QStringLiteral("-p"), QStringLiteral("err"),
 -                                  QStringLiteral("-b"), QStringLiteral("--no-pager"), QStringLiteral("-n"), QStringLiteral("10")}, 3000};
 +                                  QStringLiteral("-b"), QStringLiteral("--since"), QStringLiteral("-10 min"),
-+                                  QStringLiteral("--no-pager"), QStringLiteral("-n"), QStringLiteral("5")}, 3000};
++                                  QStringLiteral("--quiet"), QStringLiteral("--no-pager"),
++                                  QStringLiteral("-n"), QStringLiteral("5")}, 3000};
      if (haveCommand(QStringLiteral("timedatectl")))
          m_pendingJobs << CheckJob{QStringLiteral("timesync"), QStringLiteral("time sync"),
                                    QStringLiteral("timedatectl"), {QStringLiteral("show"),
-@@ -248,7 +271,7 @@
+@@ -248,7 +272,7 @@
      if (haveCommand(QStringLiteral("pacman")))
          m_pendingJobs << CheckJob{QStringLiteral("pacmanlog"), QStringLiteral("pacman"),
                                    QStringLiteral("sh"), {QStringLiteral("-c"),
@@ -86,7 +87,7 @@
      if (haveCommand(QStringLiteral("apt")))
          m_pendingJobs << CheckJob{QStringLiteral("aptlog"), QStringLiteral("apt"),
                                    QStringLiteral("sh"), {QStringLiteral("-c"),
-@@ -325,9 +348,11 @@
+@@ -325,9 +349,11 @@
          if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
              const QString running = QString::fromLocal8Bit(f.readAll()).trimmed();
              const QString newest = newestKernelModuleDir();
@@ -120,12 +121,14 @@
  #include <QDir>
  #include <QDirIterator>
  #include <QFile>
-@@ -183,6 +184,26 @@
+@@ -183,6 +184,28 @@
  {
  }
  
 +void KrellhealthMonitor::shutdown()
 +{
++    if (auto *remote = RemoteSource::instance())
++        remote->disconnect(this);
 +    m_updating = false;
 +    m_pendingJobs.clear();
 +    m_findings.clear();
@@ -147,14 +150,27 @@
  QWidget *KrellhealthMonitor::createWidget(QWidget *parent)
  {
      auto *panel = new Panel(theme(), parent);
+@@ -209,6 +232,10 @@ QWidget *KrellhealthMonitor::createWidget(QWidget *parent)
+     panel->addWidget(m_summary);
+     if (m_summary)
+         m_summary->setStatus(QStringLiteral("?"), QStringLiteral("CHECK"), QStringLiteral("text_secondary"));
++    if (auto *remote = RemoteSource::instance()) {
++        connect(remote, &RemoteSource::sampleReceived, this, &KrellhealthMonitor::tick);
++        connect(remote, &RemoteSource::connectionStateChanged, this, &KrellhealthMonitor::tick);
++    }
+     QTimer::singleShot(0, this, &KrellhealthMonitor::tick);
+     return panel;
+ }
+@@ -445,7 +472,9 @@ void KrellhealthMonitor::finishJob(const CheckJob &job, const QString &output, int exitCode)
+         if (QRegularExpression(QStringLiteral(":\\s*[1-9][0-9]*")).match(output).hasMatch())
+             addFinding(Severity::Warn, QStringLiteral("Btrfs device errors"), outLines.join(QStringLiteral("; ")).left(180));
+     } else if (job.id == QStringLiteral("journal")) {
+-        if (!outLines.isEmpty())
++        if (exitCode != 0)
++            addFinding(Severity::Warn, QStringLiteral("Journal check unavailable"), output.left(180));
++        else if (!outLines.isEmpty() && output != QLatin1String("-- No entries --"))
+             addFinding(Severity::Warn, QStringLiteral("Journal errors"), outLines.mid(0, 3).join(QStringLiteral("; ")).left(180));
+     } else if (job.id == QStringLiteral("timesync")) {
+         if (output.contains(QStringLiteral("no"), Qt::CaseInsensitive)
 --- a/plugins/krellhealth/KrellhealthPlugin.cpp
 +++ b/plugins/krellhealth/KrellhealthPlugin.cpp
-@@ -475,6 +475,8 @@
- QList<MonitorBase *> KrellhealthPlugin::createMonitors(Theme *theme, QObject *parent)
- {
-     if (!QSettings().value(QStringLiteral("plugins/krellhealth/enabled"), false).toBool())
-         return {};
-+    if (RemoteSource::instance())
-+        return {};
-     return {new KrellhealthMonitor(theme, parent)};
- }
