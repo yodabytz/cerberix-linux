@@ -110,12 +110,33 @@ class StartupDefaults(unittest.TestCase):
         installer = build.split("<< 'INSTEOF'\n", 1)[1].split("\nINSTEOF", 1)[0]
         self.assertIn("pacman-key --verify desktop.pkg.tar.zst.sig desktop.pkg.tar.zst", installer)
         self.assertIn("pacman -U --noconfirm ./startup-defaults.pkg.tar.zst ./desktop.pkg.tar.zst", installer)
-        self.assertIn("*/cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping) continue", installer)
+        self.assertIn("*/cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping|*/cerberix-firewall) continue", installer)
         self.assertIn("/mnt/etc/skel/.config/autostart/cerberix-{firstboot,shield}.desktop", installer)
         package = (ROOT / "packaging/cerberix-extra/cerberix-desktop/PKGBUILD").read_text()
         self.assertIn('$pkgdir/usr/bin/$name', package)
         self.assertNotIn('$pkgdir/usr/local/bin', package)
         self.assertNotIn('install=', package)
+    def test_firewall_actions_preserve_policy_and_verify_result(self):
+        program = ROOT / "rootfs/usr/local/bin/cerberix-firewall"
+        script = program.read_text()
+        subprocess.run(["bash", "-n", str(program)], check=True)
+        self.assertNotIn("reset", script)
+        self.assertNotIn(" default ", script)
+        self.assertIn("ufw --force enable", script)
+        self.assertIn("ufw disable", script)
+        self.assertIn("ufw status", script)
+        legacy = (program.parent / "cerberix-fw-setup").read_text()
+        self.assertIn("cerberix-firewall enable", legacy)
+        self.assertNotIn("ufw --force reset", legacy)
+    def test_scheduled_rootkit_uses_private_temporary_storage(self):
+        program = ROOT / "rootfs/usr/local/bin/cerberix-rkhunter-check"
+        script = program.read_text()
+        self.assertIn("mktemp -d /run/cerberix-rkhunter.", script)
+        self.assertNotIn("/tmp/rkhunter-scan", script)
+        self.assertNotIn("--propupd", script)
+        self.assertIn('exit "$rc"', script)
+        schedule = ROOT / "packaging/cerberix-extra/cerberix-desktop/70-desktop-scan.conf"
+        self.assertIn("ExecStart=/usr/bin/cerberix-rkhunter-check", schedule.read_text())
     def test_retention_and_scan_schedule(self):
         s = (ROOT / "rootfs/etc/systemd/journald.conf.d/60-cerberix-retention.conf").read_text()
         self.assertIn("SystemMaxUse=128M", s); self.assertIn("RuntimeMaxUse=64M", s)

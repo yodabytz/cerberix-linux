@@ -7,6 +7,21 @@ unchanged. Use a disposable VM or an independent clone, not your working VM.
 and verify its [SHA-256 checksum](https://cerberix.org/download/testing/1.0-rc2/cerberix-linux-1.0-rc2-x86_64.iso.sha256)
 and [detached signature](https://cerberix.org/download/testing/1.0-rc2/cerberix-linux-1.0-rc2-x86_64.iso.sig).
 
+## Desktop package update
+
+The original RC2 ISO contains desktop package revision 1. Install
+`cerberix-desktop 1.0rc2-2` from the signed RC2 repository before using
+Shield's firewall control. Enable Firewall now preserves existing rules
+and checks UFW's result. Disable Firewall requires confirmation and no
+longer relies on the state of a one-shot systemd service to decide what to do.
+
+The scan buttons show progress, authorization cancellation, and their last
+observed outcome. A new log alone does not prove a scan completed or found
+no issues. **Audit service** is the independent auditd daemon; the kernel
+option `audit=0` prevents that service from starting but does not prevent
+Lynis from running. On desktops without a Polkit authentication agent,
+run the scans from a terminal with administrator authorization.
+
 ## Desktop
 
 - Shield opens the Control Room from the tray. It shows local firewall, VPN,

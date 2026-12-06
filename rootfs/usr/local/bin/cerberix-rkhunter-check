@@ -1,43 +1,34 @@
 #!/bin/bash
 # Cerberix rkhunter wrapper — runs scan, notifies user of results.
-# Meant to run via cron as root.
+# Started by the scheduled systemd service as root.
 
 set -u
 LOG=/var/log/rkhunter.log
 NOTIFY=/usr/local/bin/cerberix-notify
+if (( EUID != 0 )); then
+    printf '%s\n' 'The scheduled rootkit scan requires administrator privileges.' >&2
+    exit 1
+fi
+umask 077
+work=$(mktemp -d /run/cerberix-rkhunter.XXXXXXXX) || exit 1
+trap 'rm -rf -- "$work"' EXIT
+output="$work/scan"
 
-# Run rkhunter (warnings only, skip keypress)
-/usr/bin/rkhunter --check --sk --rwo --nocolors > /tmp/rkhunter-scan.$$ 2>&1
+/usr/bin/rkhunter --check --sk --nocolors --lang en > "$output" 2>&1
 rc=$?
 
-# Count warnings (grep -c always prints a number, even when 0 matches → exit 1)
-warns=$(grep -cE "^Warning:" /tmp/rkhunter-scan.$$ 2>/dev/null) || warns=0
-
-if [ "$warns" -eq 0 ] && [ "$rc" -eq 0 ]; then
-    "$NOTIFY" "Rootkit scan clean" \
-        "rkhunter found no issues. Scheduled scans run daily, starting 30–35 minutes after boot." \
+if (( rc == 0 )); then
+    "$NOTIFY" "Rootkit scan completed" \
+        "rkhunter reported no warnings. Full scan log: $LOG" \
         info
-elif [ "$warns" -gt 0 ]; then
-    summary=$(grep -E "^Warning:" /tmp/rkhunter-scan.$$ | head -3 | sed 's/^Warning: //')
-    body="$warns warning(s) found:
-
-$summary
-
-Review full scan: $LOG
-
-If these are false positives (common for Arch — modified
-system binaries, /dev entries, hidden files):
-  sudo rkhunter --propupd      # accept current state as baseline
-
-Or whitelist specific items in /etc/rkhunter.conf:
-  SCRIPTWHITELIST=/usr/bin/ldd
-  ALLOWHIDDENFILE=/path/to/file"
-    "$NOTIFY" "Rootkit warnings" "$body" warn
-else
-    "$NOTIFY" "Rootkit scan error" \
-        "rkhunter exit $rc. Check $LOG for details." \
-        error
+    exit 0
+fi
+if (( rc == 1 )) && grep -Fq 'All results have been written to the log file:' "$output"; then
+    "$NOTIFY" "Rootkit scan findings" \
+        "Review the full scan: $LOG. Warnings are not proof of compromise." \
+        warn
+    exit 0
 fi
 
-rm -f /tmp/rkhunter-scan.$$
-exit 0
+"$NOTIFY" "Rootkit scan error" "rkhunter exit $rc. Check $LOG for details." error
+exit "$rc"

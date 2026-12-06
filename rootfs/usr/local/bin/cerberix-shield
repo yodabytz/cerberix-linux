@@ -2,10 +2,14 @@
 """Cerberix Shield — uses libdbusmenu via gi for menu, raw GIO for SNI"""
 
 import os
+from contextlib import suppress
+import json
+from pathlib import Path
 import re
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import gi
@@ -15,6 +19,10 @@ gi.require_version("DbusmenuGtk3", "0.4")
 from gi.repository import Gtk, GLib, Gio, Dbusmenu, Pango
 
 ICON_DIR = "/usr/share/cerberix/icons"
+SECURITY_SCANS = {
+    "Lynis audit": (["/usr/bin/lynis", "audit", "system", "--quick", "--no-colors"], "/var/log/lynis.log"),
+    "Rootkit scan": (["/usr/bin/rkhunter", "--check", "--sk", "--nocolors", "--lang", "en"], "/var/log/rkhunter.log"),
+}
 
 
 def run_cmd(cmd):
@@ -69,15 +77,19 @@ def check_connection():
 
 
 def check_firewall():
-    _, state = run_cmd("systemctl is-active ufw 2>/dev/null")
     try:
         with open("/etc/ufw/ufw.conf", encoding="utf-8") as f:
-            enabled = any(line.strip() == "ENABLED=yes" for line in f)
+            settings = [line.strip() for line in f if line.strip().startswith("ENABLED=")]
     except OSError:
         return "warn", "UFW status unavailable"
-    if not enabled:
+    if not settings or settings[-1] not in ("ENABLED=yes", "ENABLED=no"):
+        return "warn", "UFW status unavailable"
+    if settings[-1] == "ENABLED=no":
         return "bad", "UFW disabled"
-    return ("good", "UFW active") if state == "active" else ("warn", "UFW not running")
+    rc, state = run_cmd("systemctl is-active ufw 2>/dev/null")
+    if rc == 0 and state == "active":
+        return "good", "UFW active"
+    return "warn", "UFW enabled; service not active"
 
 def check_apparmor():
     rc, out = run_cmd("cat /sys/module/apparmor/parameters/enabled 2>/dev/null")
@@ -158,18 +170,70 @@ def check_mac():
     return ("good", "Randomized") if "random" in out else ("warn", "Not randomized")
 
 def check_audit():
-    rc, out = run_cmd("systemctl is-active auditd 2>/dev/null")
+    try:
+        with open("/proc/cmdline", encoding="utf-8") as f:
+            options = [arg for arg in f.read().split() if arg.startswith("audit=")]
+    except OSError:
+        options = []
+    if options and options[-1] == "audit=0":
+        return "warn", "Disabled by kernel option audit=0"
+    _, out = run_cmd("systemctl is-active auditd 2>/dev/null")
     return ("good", "Active") if out == "active" else ("warn", "Not running")
 
-def check_rootkit():
-    rc, out = run_cmd("stat -c '%Y' /var/log/rkhunter.log 2>/dev/null")
-    if rc == 0 and out.strip():
-        try:
-            h = (time.time() - int(out.strip())) / 3600
-            if h < 24: return "warn", f"Log updated ({int(h)}h ago)"
-            return "warn", f"{int(h/24)}d ago"
-        except: pass
-    return "warn", "Never scanned"
+def scan_log_status(name):
+    path = SECURITY_SCANS[name][1]
+    try:
+        modified = os.stat(path).st_mtime
+    except FileNotFoundError:
+        return "warn", "No scan log found"
+    except OSError:
+        return "warn", "Scan log unavailable"
+    at = time.strftime("%b %d, %H:%M", time.localtime(modified))
+    return "warn", f"Log updated {at}"
+
+
+def scan_outcome(name, code, output):
+    if code == 126:
+        return "Authorization canceled"
+    if code == 0:
+        return "Completed"
+    if name == "Rootkit scan" and code == 1 and "All results have been written to the log file:" in output:
+        return "Completed; review findings"
+    if code is None:
+        return "Interrupted"
+    return f"Failed (exit {code})"
+
+
+def scan_state_path():
+    preferred = os.environ.get("XDG_STATE_HOME")
+    base = Path(preferred) if preferred and os.path.isabs(preferred) else Path.home() / ".local/state"
+    return base / "cerberix" / "security-scans.json"
+
+
+def load_scan_results():
+    try:
+        data = json.loads(scan_state_path().read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {name: result[:160] for name, result in data.items()
+            if name in SECURITY_SCANS and isinstance(result, str)}
+
+
+def save_scan_results(results):
+    path = scan_state_path()
+    temp = None
+    try:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as f:
+            temp = Path(f.name)
+            json.dump(results, f)
+        temp.replace(path)
+    except OSError:
+        if temp is not None:
+            with suppress(OSError):
+                temp.unlink(missing_ok=True)
 
 def check_kernel():
     rc, out = run_cmd("uname -r")
@@ -190,8 +254,9 @@ CHECKS = [
     ("Updates", check_updates),
     ("SSH", check_ssh),
     ("MAC", check_mac),
-    ("Audit", check_audit),
-    ("Rootkit", check_rootkit),
+    ("Audit service", check_audit),
+    ("Lynis audit", lambda: scan_log_status("Lynis audit")),
+    ("Rootkit scan", lambda: scan_log_status("Rootkit scan")),
     ("Kernel", check_kernel),
     ("Encryption", check_encryption),
 ]
@@ -297,12 +362,20 @@ class CerberixShield:
         self.window = None
         self.detail_widgets = {}
         self._scanning = False
+        self._scan_pending = False
         self._scan_time = None
         self._checking_connection = False
         self._connection_result = None
         self._control_css = None
         self._vpn_process = None
         self._vpn_last = None
+        self._fw_process = None
+        self._fw_prompt = None
+        self._fw_menu_items = {}
+        self._security_items = {}
+        self._security_process = None
+        self._security_running = None
+        self._security_results = load_scan_results()
         self.connection = None
         if tray:
             self.enable_tray()
@@ -411,24 +484,25 @@ class CerberixShield:
         vpn_item.connect("item-activated", lambda i, t: self.toggle_vpn())
         root.child_append(vpn_item)
 
-        fw_item = Dbusmenu.Menuitem.new()
-        fw_item.property_set("label", "Toggle Firewall")
-        fw_item.connect("item-activated", lambda i, t: self.toggle_fw())
-        root.child_append(fw_item)
+        for action, title in (("enable", "Enable Firewall"), ("disable", "Disable Firewall...")):
+            item = Dbusmenu.Menuitem.new()
+            item.property_set("label", title)
+            item.connect("item-activated", lambda i, t, mode=action: self._request_firewall(mode))
+            root.child_append(item)
+            self._fw_menu_items[action] = item
+        self._refresh_firewall_actions()
 
         sep3 = Dbusmenu.Menuitem.new()
         sep3.property_set("type", "separator")
         root.child_append(sep3)
 
-        rk_item = Dbusmenu.Menuitem.new()
-        rk_item.property_set("label", "Run Rootkit Scan")
-        rk_item.connect("item-activated", lambda i, t: self.run_rk())
-        root.child_append(rk_item)
-
-        ly_item = Dbusmenu.Menuitem.new()
-        ly_item.property_set("label", "Run Security Audit")
-        ly_item.connect("item-activated", lambda i, t: self.run_lynis())
-        root.child_append(ly_item)
+        for name in SECURITY_SCANS:
+            item = Dbusmenu.Menuitem.new()
+            item.property_set("label", f"Run {name}")
+            item.connect("item-activated", lambda i, t, tool=name: self._run_security_scan(tool))
+            root.child_append(item)
+            self._security_items[name] = item
+        self._refresh_security_actions()
 
         sep4 = Dbusmenu.Menuitem.new()
         sep4.property_set("type", "separator")
@@ -448,6 +522,7 @@ class CerberixShield:
     def _refresh_menu_labels(self):
         for (name, item), (n, status, detail) in zip(self.status_items, self.results):
             icon = {"good": "✓", "warn": "⚠", "bad": "✗"}.get(status, "?")
+            detail = self._security_detail(name, detail)
             item.property_set("label", f"{icon} {name}: {detail}")
 
     def _sni_get_prop(self, conn, sender, obj_path, iface, prop, *args):
@@ -476,8 +551,9 @@ class CerberixShield:
             self._tick()
         invocation.return_value(None)
 
-    def _tick(self):
+    def _tick(self, force=False):
         if self._scanning:
+            self._scan_pending |= force
             return True
         self._scanning = True
         if self.window:
@@ -504,6 +580,10 @@ class CerberixShield:
                 "org.kde.StatusNotifierItem", "NewToolTip", None)
         if self.window:
             self._update_window()
+        self._refresh_firewall_actions()
+        if self._scan_pending:
+            self._scan_pending = False
+            self._tick()
         return False
 
     def toggle_vpn(self):
@@ -544,23 +624,153 @@ class CerberixShield:
         dialog.connect("response", lambda widget, _: widget.destroy())
         dialog.show()
 
-    def toggle_fw(self):
-        # Active → disable (via pkexec so user gets the polkit auth popup).
-        # Inactive → run cerberix-fw-setup which applies safe defaults + enables.
-        rc, out = run_cmd("systemctl is-active ufw 2>/dev/null")
-        if out.strip() == "active":
-            subprocess.Popen(["pkexec", "/usr/bin/ufw", "disable"])
-        else:
-            subprocess.Popen(["pkexec", "/usr/local/bin/cerberix-fw-setup"])
-        GLib.timeout_add_seconds(3, lambda: (self._tick(), False)[1])
+    def _refresh_firewall_actions(self):
+        status = next((state for name, state, _ in self.results if name == "Firewall"), "warn")
+        busy = self._fw_process is not None or self._fw_prompt is not None
+        for action, item in self._fw_menu_items.items():
+            enabled = (status != "good") if action == "enable" else (status != "bad")
+            item.property_set_bool("enabled", enabled and not busy)
+        if self.window:
+            button = self.detail_widgets.get("enable_firewall")
+            if button is not None:
+                button.set_visible(status != "good")
+                button.set_sensitive(not busy)
 
-    def run_rk(self):
-        subprocess.Popen(["xfce4-terminal", "-e",
-            "bash -c 'sudo rkhunter --check --sk; read -p \"Press Enter...\"'"])
+    def _request_firewall(self, action):
+        if self._fw_process is not None or self._fw_prompt is not None:
+            return
+        if action == "enable":
+            self._change_firewall(action)
+            return
+        self._fw_prompt = Gtk.MessageDialog(
+            transient_for=self.window, modal=True, message_type=Gtk.MessageType.WARNING,
+            buttons=Gtk.ButtonsType.CANCEL, text="Disable the firewall?")
+        self._fw_prompt.format_secondary_text(
+            "This removes active UFW protection. Your saved rules will be kept.")
+        self._fw_prompt.add_button("Disable Firewall", Gtk.ResponseType.ACCEPT)
+        self._fw_prompt.set_default_response(Gtk.ResponseType.CANCEL)
 
-    def run_lynis(self):
-        subprocess.Popen(["xfce4-terminal", "-e",
-            "bash -c 'sudo lynis audit system; read -p \"Press Enter...\"'"])
+        def response(dialog, result):
+            dialog.destroy()
+            self._fw_prompt = None
+            if result == Gtk.ResponseType.ACCEPT:
+                self._change_firewall("disable")
+            else:
+                self._refresh_firewall_actions()
+
+        self._fw_prompt.connect("response", response)
+        self._fw_prompt.show()
+        self._refresh_firewall_actions()
+
+    def _change_firewall(self, action):
+        helper = "/usr/bin/cerberix-firewall"
+        if not os.access(helper, os.X_OK):
+            helper = "/usr/local/bin/cerberix-firewall"
+        try:
+            self._fw_process = Gio.Subprocess.new(
+                ["/usr/bin/pkexec", helper, action],
+                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as error:
+            self._firewall_report(action, False, error.message)
+            return
+        self._refresh_firewall_actions()
+
+        def finished(process, result):
+            self._fw_process = None
+            try:
+                _, output, error = process.communicate_utf8_finish(result)
+                successful = process.get_successful()
+                if not successful and process.get_if_exited() and process.get_exit_status() == 126:
+                    self._firewall_report(action, False, "Authorization was canceled.")
+                else:
+                    detail = (output if successful else (error or output) or "").strip()
+                    self._firewall_report(action, successful, detail[-600:])
+            except GLib.Error as error:
+                self._firewall_report(action, False, error.message)
+            self._refresh_firewall_actions()
+            self._tick(force=True)
+
+        self._fw_process.communicate_utf8_async(None, None, finished)
+
+    def _firewall_report(self, action, successful, detail):
+        title = f"Firewall {action}d" if successful else f"Could not {action} firewall"
+        dialog = Gtk.MessageDialog(transient_for=self.window, modal=True, text=title,
+                                   message_type=Gtk.MessageType.INFO if successful else Gtk.MessageType.WARNING,
+                                   buttons=Gtk.ButtonsType.CLOSE)
+        if detail:
+            dialog.format_secondary_text(detail)
+        dialog.connect("response", lambda widget, _: widget.destroy())
+        dialog.show()
+
+    def _security_detail(self, name, default):
+        if name == self._security_running:
+            return "Waiting for authorization or scanning..."
+        return self._security_results.get(name, default)
+
+    def _refresh_security_actions(self):
+        available = self._security_running is None
+        for name in SECURITY_SCANS:
+            if name in self._security_items:
+                self._security_items[name].property_set_bool("enabled", available)
+            button = self.detail_widgets.get(f"run-{name}")
+            if button is not None:
+                button.set_sensitive(available)
+
+    def _update_security_ui(self):
+        self._refresh_security_actions()
+        if self.connection is not None:
+            self._refresh_menu_labels()
+        if self.window:
+            self._update_window()
+
+    def _run_security_scan(self, name):
+        if self._security_running is not None:
+            return
+        argv, log = SECURITY_SCANS[name]
+        self._security_running = name
+        self.show_details()
+        self.detail_widgets["system_checks"].set_expanded(True)
+        self._update_security_ui()
+        try:
+            self._security_process = Gio.Subprocess.new(
+                ["/usr/bin/pkexec", *argv],
+                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as error:
+            self._report_security_scan(name, "Could not start", error.message)
+            return
+
+        def finished(process, result):
+            try:
+                _, stdout, stderr = process.communicate_finish(result)
+                output = stdout.get_data().decode(errors="replace") if stdout else ""
+                error = stderr.get_data().decode(errors="replace") if stderr else ""
+                code = process.get_exit_status() if process.get_if_exited() else None
+                outcome = scan_outcome(name, code, output)
+                if outcome == "Authorization canceled":
+                    detail = "No scan was started."
+                elif outcome.startswith("Completed"):
+                    detail = f"Review the scan log: {log}"
+                else:
+                    detail = (error or output).strip()[-600:] or f"Check the scan log: {log}"
+                self._report_security_scan(name, outcome, detail)
+            except GLib.Error as error:
+                self._report_security_scan(name, "Result unavailable", error.message)
+
+        self._security_process.communicate_async(None, None, finished)
+
+    def _report_security_scan(self, name, outcome, detail):
+        self._security_process = None
+        self._security_running = None
+        self._security_results[name] = f"{outcome} ({time.strftime('%b %d, %H:%M')})"
+        save_scan_results(self._security_results)
+        self._update_security_ui()
+        self._tick(force=True)
+        dialog = Gtk.MessageDialog(transient_for=self.window, buttons=Gtk.ButtonsType.CLOSE,
+                                   message_type=Gtk.MessageType.INFO if outcome.startswith("Completed")
+                                   else Gtk.MessageType.WARNING, text=f"{name}: {outcome}")
+        dialog.format_secondary_text(detail)
+        dialog.connect("response", lambda widget, _: widget.destroy())
+        dialog.show()
 
 
     def show_details(self):
@@ -608,6 +818,10 @@ class CerberixShield:
 
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9, margin=16)
         page.pack_start(body, False, False, 0)
+        enable_firewall = Gtk.Button(label="Enable Firewall", halign=Gtk.Align.START)
+        enable_firewall.connect("clicked", lambda _: self._request_firewall("enable"))
+        self.detail_widgets["enable_firewall"] = enable_firewall
+        body.pack_start(enable_firewall, False, False, 0)
         body.pack_start(control_label("Connection check", "control-section"), False, False, 0)
         stages = Gtk.Box(spacing=8, homogeneous=True)
         for key in ("Name resolution", "HTTPS"):
@@ -634,7 +848,16 @@ class CerberixShield:
             self.detail_widgets[name] = label
             checks.attach(control_label(name), 0, row, 1, 1)
             checks.attach(label, 1, row, 1, 1)
-        more.add(checks)
+        checks_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        checks_panel.pack_start(checks, False, False, 0)
+        scan_actions = Gtk.Box(spacing=6)
+        for name in SECURITY_SCANS:
+            button = Gtk.Button(label=f"Run {name}")
+            button.connect("clicked", lambda _, tool=name: self._run_security_scan(tool))
+            self.detail_widgets[f"run-{name}"] = button
+            scan_actions.pack_start(button, False, False, 0)
+        checks_panel.pack_start(scan_actions, False, False, 0)
+        more.add(checks_panel)
         body.pack_start(more, False, False, 0)
         self.detail_widgets["scan_time"] = control_label()
         body.pack_start(self.detail_widgets["scan_time"], False, False, 0)
@@ -656,6 +879,8 @@ class CerberixShield:
 
         self.window.show_all()
         self._update_window()
+        self._refresh_firewall_actions()
+        self._refresh_security_actions()
         return False
 
     def _start_connection_check(self, _button):
@@ -679,6 +904,7 @@ class CerberixShield:
     def _update_window(self):
         widgets = self.detail_widgets
         for name, status, detail in self.results:
+            detail = self._security_detail(name, detail)
             if name in ("Firewall", "VPN"):
                 context = widgets[name].get_style_context()
                 for state in ("good", "warn", "bad"):

@@ -13,7 +13,7 @@ tree = ast.parse(SCRIPT.read_text())
 
 def functions(command, ufw_config="ENABLED=yes\n", probe=None):
     names = {"check_firewall", "check_vpn", "vpn_action", "check_updates", "check_audit", "check_ssh",
-             "check_connection"}
+             "check_connection", "scan_outcome"}
     code = ast.Module(body=[node for node in tree.body
                            if isinstance(node, ast.FunctionDef) and node.name in names], type_ignores=[])
     scope = {"run_cmd": Mock(side_effect=command), "run_probe": Mock(side_effect=probe),
@@ -27,15 +27,39 @@ class ShieldTest(unittest.TestCase):
         scope = functions(lambda _: (0, "active"), "ENABLED=no\n")
         self.assertEqual(scope["check_firewall"](), ("bad", "UFW disabled"))
 
+    def test_firewall_reports_missing_or_conflicting_settings_without_false_green(self):
+        scope = functions(lambda _: (0, "active"), "")
+        self.assertEqual(scope["check_firewall"](), ("warn", "UFW status unavailable"))
+        scope = functions(lambda _: (0, "active"), "ENABLED=yes\nENABLED=no\n")
+        self.assertEqual(scope["check_firewall"](), ("bad", "UFW disabled"))
+
+    def test_firewall_service_error_cannot_return_green(self):
+        scope = functions(lambda _: (1, "active"))
+        self.assertEqual(scope["check_firewall"](), ("warn", "UFW enabled; service not active"))
+
     def test_inactive_is_not_active(self):
         scope = functions(lambda _: (3, "inactive"))
         self.assertEqual(scope["check_ssh"](), ("good", "Not running"))
         self.assertEqual(scope["check_audit"](), ("warn", "Not running"))
-        self.assertEqual(scope["check_firewall"](), ("warn", "UFW not running"))
+        self.assertEqual(scope["check_firewall"](), ("warn", "UFW enabled; service not active"))
 
     def test_failed_update_check_is_not_up_to_date(self):
         scope = functions(lambda _: (1, ""))
         self.assertEqual(scope["check_updates"](), ("warn", "Check failed"))
+
+    def test_audit_service_reports_when_disabled_by_kernel(self):
+        scope = functions(lambda _: (0, "active"), "quiet audit=0\n")
+        self.assertEqual(scope["check_audit"](), ("warn", "Disabled by kernel option audit=0"))
+        scope["run_cmd"].assert_not_called()
+
+    def test_scan_outcomes_do_not_hide_errors_or_cancellations(self):
+        outcome = functions(None)["scan_outcome"]
+        marker = "All results have been written to the log file: /var/log/rkhunter.log"
+        self.assertEqual(outcome("Lynis audit", 0, ""), "Completed")
+        self.assertEqual(outcome("Lynis audit", 126, ""), "Authorization canceled")
+        self.assertEqual(outcome("Rootkit scan", 1, "A scan could not start"), "Failed (exit 1)")
+        self.assertEqual(outcome("Rootkit scan", 1, marker), "Completed; review findings")
+        self.assertEqual(outcome("Rootkit scan", None, ""), "Interrupted")
 
     def test_reconnect_same_systemd_tunnel(self):
         external = "a0000001-0000-4000-8000-000000000001"

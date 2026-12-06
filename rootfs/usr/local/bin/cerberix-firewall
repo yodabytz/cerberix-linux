@@ -1,0 +1,35 @@
+#!/bin/bash
+set -eu
+export LC_ALL=C
+
+if (( EUID != 0 )); then
+    printf '%s\n' 'Firewall changes require administrator authorization.' >&2
+    exit 1
+fi
+if (( $# != 1 )); then
+    printf '%s\n' 'Usage: cerberix-firewall enable|disable' >&2
+    exit 2
+fi
+case "$1" in
+    enable)
+        /usr/bin/ufw --force enable
+        /usr/bin/systemctl enable --now ufw.service
+        expected=active
+        ;;
+    disable)
+        /usr/bin/ufw disable
+        /usr/bin/systemctl stop ufw.service
+        expected=inactive
+        ;;
+    *)
+        printf '%s\n' 'Usage: cerberix-firewall enable|disable' >&2
+        exit 2
+        ;;
+esac
+
+status=$(/usr/bin/ufw status)
+if ! grep -Fxq "Status: $expected" <<< "$status"; then
+    printf 'UFW did not report its expected state (%s).\n' "$expected" >&2
+    exit 1
+fi
+printf 'UFW %s.\n' "$expected"
