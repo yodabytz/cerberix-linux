@@ -101,6 +101,8 @@ cat > "${ARCHISO_PROFILE}/airootfs/etc/motd" << MOTDEOF
 
 MOTDEOF
 
+printf 'Cerberix Linux %s (Styx) - Live\n\n' "$VERSION" > "${ARCHISO_PROFILE}/airootfs/etc/issue"
+
 # OS branding
 cat > "${ARCHISO_PROFILE}/airootfs/etc/os-release" << OSEOF
 NAME="Cerberix Linux"
@@ -148,12 +150,12 @@ check_target() {
     [[ -b "$DISK" ]] || { err "$DISK is not a block device"; return 1; }
     device_type=$(lsblk -dnro TYPE "$DISK") || return 1
     [[ "$device_type" == disk ]] || { err "$DISK is not a whole disk"; return 1; }
-    types=$(lsblk -lnro TYPE "$DISK") || return 1
+    types=$(lsblk -nro TYPE "$DISK") || return 1
     if grep -Eqv '^(disk|part)$' <<< "$types"; then
         err "$DISK has an active mapped device"
         return 1
     fi
-    mounts=$(lsblk -lnro MOUNTPOINTS "$DISK") || return 1
+    mounts=$(lsblk -nro MOUNTPOINTS "$DISK") || return 1
     mount_targets=$(findmnt -rn -o TARGET) || return 1
     if [[ "$mounts" =~ [^[:space:]] ]] || grep -Eq '^/mnt(/|$)' <<< "$mount_targets"; then
         err "A partition on $DISK or /mnt is already in use. Unmount it first."

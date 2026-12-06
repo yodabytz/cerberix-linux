@@ -49,7 +49,8 @@ class StartupDefaults(unittest.TestCase):
         installer = build.split("<< 'INSTEOF'\n", 1)[1].split("\nINSTEOF", 1)[0]
         first_write = installer.index('parted -s "$DISK" mklabel')
         self.assertLess(installer.index('[[ "$CONFIRM" == "ERASE $DISK" ]]'), first_write)
-        self.assertLess(installer.index('lsblk -lnro MOUNTPOINTS "$DISK"'), first_write)
+        self.assertLess(installer.index('lsblk -nro MOUNTPOINTS "$DISK"'), first_write)
+        self.assertNotIn('lsblk -lnro', installer)
         self.assertIn("systemctl enable ufw", installer)
         self.assertNotIn("systemctl enable sshd", installer)
         self.assertNotIn("keyserver.ubuntu.com", installer)
