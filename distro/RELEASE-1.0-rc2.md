@@ -3,6 +3,10 @@
 RC2 is an opt-in test release. Keep the stable ISO and package repository
 unchanged. Use a disposable VM or an independent clone, not your working VM.
 
+[Download the x86-64 ISO](https://cerberix.org/download/testing/1.0-rc2/cerberix-linux-1.0-rc2-x86_64.iso)
+and verify its [SHA-256 checksum](https://cerberix.org/download/testing/1.0-rc2/cerberix-linux-1.0-rc2-x86_64.iso.sha256)
+and [detached signature](https://cerberix.org/download/testing/1.0-rc2/cerberix-linux-1.0-rc2-x86_64.iso.sig).
+
 ## Desktop
 
 - Shield opens the Control Room from the tray. It shows local firewall, VPN,
@@ -17,7 +21,8 @@ unchanged. Use a disposable VM or an independent clone, not your working VM.
 ## Upgrade from an earlier build
 
 Add this section above the normal repositories on a test clone with the
-Cerberix signing key already trusted:
+Cerberix signing key already trusted. If the clone has an RC1 section,
+update that section's URL instead of adding a second `[cerberix-rc]`:
 
 ```ini
 [cerberix-rc]
@@ -47,6 +52,17 @@ Both reboots returned to RC2 with UFW active, the original WireGuard
 configuration preserved, and no failed systemd units. Docker responded and
 journald recorded a test message. The clone's existing tunnel was not used
 as a disconnect target.
+
+## Clean install verification
+
+The ISO booted through the BIOS and UEFI menus and installed onto separate
+blank QEMU disks. Each installed system booted from GRUB without the ISO
+and started LightDM with UFW active and SSH disabled. The pacman-managed
+desktop package passed integrity checks, and its two XFCE launchers pointed
+at the installed binaries. The UEFI guest displayed the updated XFCE welcome
+dialog. In both guests, Shield stopped and restarted a disposable WireGuard
+service, and peer traffic resumed while UFW remained active. All 23 automated
+checks passed.
 
 ## Build and verify
 
