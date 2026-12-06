@@ -645,7 +645,7 @@
             <dl class="guide-pairs">
               <dt>KrellMail</dt><dd>Set <code>images.panel_icon_krellmail</code> for idle art and <code>images.panel_icon_krellmail_new</code> for unread art. Use transparent PNGs. The user must choose <strong>Follow Theme</strong> in the KrellMail settings; an explicit Envelope or Tux choice stays in effect. For unread animation, target <code>mail.new</code> with the <code>new_mail</code> trigger.</dd>
               <dt>KrellWeather</dt><dd>Use static keys such as <code>images.panel_icon_krellweather_clear</code>, <code>images.panel_icon_krellweather_clear_night</code>, or <code>images.panel_icon_krellweather_light_rain</code>. They apply only in Weather <strong>Theme</strong> mode and fit the existing icon slot. Missing artwork falls back to a vector icon. See the <a href="https://github.com/yodabytz/krellix/blob/main/plugins/krellweather/README.md#theme-artwork">weather suffix list</a>.</dd>
-              <dt>KrellHealth</dt><dd>Use <code>images.panel_icon_krellhealth_heart</code> to replace just the heart beside <strong>OK</strong>. Unlike the mail and weather overrides, this does not require a separate setting. <code>images.panel_icon_krellhealth</code> is separate: it decorates the <strong>Health</strong> panel title.</dd>
+              <dt>KrellHealth</dt><dd>Use <code>images.panel_icon_krellhealth_heart</code> to replace the heart beside <strong>OK</strong>, or use the per-state keys below. These overrides require no separate setting. <code>images.panel_icon_krellhealth</code> is separate: it decorates the <strong>Health</strong> panel title.</dd>
             </dl>
             <h4 id="theme-health-heart">Make a custom KrellHealth heart</h4>
             <ol>
@@ -661,7 +661,8 @@
     "panel_icon_krellhealth_heart_size": 26
   }
 }</code></pre>
-            <p>A missing or unreadable image keeps the original heart. Checking, warning, informational, and critical states keep their own indicators. Hover over the panel to read the full findings. Use an <a href="/extras/krellix/plugins/#krellhealth">updated KrellHealth plugin</a> for this key.</p>
+            <p>For per-state artwork, add <code>images.panel_icon_krellhealth_status_healthy</code>, <code>_info</code>, <code>_warning</code>, <code>_critical</code>, or <code>_check</code> using the same prefix for each state. For example, <code>images.panel_icon_krellhealth_status_warning</code> replaces the warning icon. Set <code>metrics.panel_icon_krellhealth_status_size</code> from 8 to 80 logical pixels to opt into a larger icon. The icon shrinks when space is tight.</p>
+            <p>Missing art keeps the built-in indicator for that state; <strong>OK</strong> first tries the legacy heart override. Artwork does not change check results or tooltips. Use an <a href="/extras/krellix/plugins/#krellhealth">updated KrellHealth plugin</a> for these keys.</p>
             <p>Dots in the examples describe where the key goes: <code>images.panel_icon_krellmail</code> means a <code>panel_icon_krellmail</code> entry inside the <code>images</code> object, not a dotted key in <code>theme.json</code>. Animation <code>target</code> values, by contrast, contain the dot.</p>
           </section>
 
