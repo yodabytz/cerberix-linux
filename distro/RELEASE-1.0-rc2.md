@@ -33,6 +33,21 @@ app. On an upgraded installation, to use the new Shield tray at login, edit
 the existing Cerberix Shield entry in XFCE **Session and Startup** to use
 `/usr/bin/cerberix-shield`. Do not add a second entry. Log out and back in.
 
+## Upgrade verification
+
+A VMware clone of an existing 0.1.3 workstation was upgraded using the
+signed RC2 packages and a full pacman transaction. XFCE preferences, UFW
+rules, WireGuard profiles and the original unpackaged Shield files matched
+their pre-upgrade hashes. The new Shield registered in the XFCE tray and
+opened one Control Room window. A live HTTPS check and the snapping guide
+both worked. After testing, the clone's existing tray autostart was pointed
+at the signed package, without adding another tray entry.
+
+Both reboots returned to RC2 with UFW active, the original WireGuard
+configuration preserved, and no failed systemd units. Docker responded and
+journald recorded a test message. The clone's existing tunnel was not used
+as a disconnect target.
+
 ## Build and verify
 
 Stage the desktop package with

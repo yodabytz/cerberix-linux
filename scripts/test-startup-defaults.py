@@ -105,6 +105,17 @@ class StartupDefaults(unittest.TestCase):
         self.assertIn("systemctl enable ufw", installer)
         self.assertNotIn("systemctl enable sshd", installer)
         self.assertNotIn("keyserver.ubuntu.com", installer)
+    def test_rc2_uses_pacman_managed_desktop_paths(self):
+        build = (ROOT / "distro/build-iso.sh").read_text()
+        installer = build.split("<< 'INSTEOF'\n", 1)[1].split("\nINSTEOF", 1)[0]
+        self.assertIn("pacman-key --verify desktop.pkg.tar.zst.sig desktop.pkg.tar.zst", installer)
+        self.assertIn("pacman -U --noconfirm ./startup-defaults.pkg.tar.zst ./desktop.pkg.tar.zst", installer)
+        self.assertIn("*/cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping) continue", installer)
+        self.assertIn("/mnt/etc/skel/.config/autostart/cerberix-{firstboot,shield}.desktop", installer)
+        package = (ROOT / "packaging/cerberix-extra/cerberix-desktop/PKGBUILD").read_text()
+        self.assertIn('$pkgdir/usr/bin/$name', package)
+        self.assertNotIn('$pkgdir/usr/local/bin', package)
+        self.assertNotIn('install=', package)
     def test_retention_and_scan_schedule(self):
         s = (ROOT / "rootfs/etc/systemd/journald.conf.d/60-cerberix-retention.conf").read_text()
         self.assertIn("SystemMaxUse=128M", s); self.assertIn("RuntimeMaxUse=64M", s)

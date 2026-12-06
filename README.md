@@ -99,7 +99,7 @@ make iso
 Output lands in `output/cerberix-linux-<version>-x86_64.iso`. The build
 runs `archiso` inside a throwaway Arch container — host OS irrelevant.
 Release candidates are built to a separate output directory. See the
-[1.0 RC1 checklist](distro/RELEASE-1.0-rc1.md) for the command and release gates.
+[1.0 RC2 notes](distro/RELEASE-1.0-rc2.md) for the signed package and ISO build.
 
 Publishing the website:
 
