@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Cerberix Control Room
+Comment=Check firewall, VPN, updates and network reachability
+Exec=/usr/bin/cerberix-shield --control-room
+TryExec=/usr/bin/cerberix-shield
+Icon=security-high
+Terminal=false
+Categories=System;Monitor;
+Keywords=cerberix;shield;status;firewall;vpn;network;dns;

@@ -233,7 +233,12 @@ cd /var/lib/cerberix/install
 pacman-key --add gpg.asc
 pacman-key --lsign-key 49840314FFF3DFE2D6E75439577040DEDD8E521E
 pacman-key --verify startup-defaults.pkg.tar.zst.sig startup-defaults.pkg.tar.zst
-pacman -U --noconfirm ./startup-defaults.pkg.tar.zst
+if [[ -f desktop.pkg.tar.zst ]]; then
+    pacman-key --verify desktop.pkg.tar.zst.sig desktop.pkg.tar.zst
+    pacman -U --noconfirm ./startup-defaults.pkg.tar.zst ./desktop.pkg.tar.zst
+else
+    pacman -U --noconfirm ./startup-defaults.pkg.tar.zst
+fi
 if ! grep -qx '\[cerberix-extra\]' /etc/pacman.conf; then
     printf '\n[cerberix-extra]\nSigLevel = Required DatabaseOptional\nServer = https://repo.cerberix.org/$arch/\n' >> /etc/pacman.conf
 fi
@@ -241,7 +246,14 @@ PKGEOF
 fi
 
 msg "Installing Cerberix customizations..."
-cp -r /usr/local/bin/cerberix-* /mnt/usr/local/bin/ 2>/dev/null || true
+for tool in /usr/local/bin/cerberix-*; do
+    if [[ -f "$ASSETS/desktop.pkg.tar.zst" ]]; then
+        case "$tool" in
+            */cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping) continue ;;
+        esac
+    fi
+    install -Dm755 "$tool" "/mnt$tool"
+done
 cp /usr/local/bin/grep /usr/local/bin/egrep /usr/local/bin/fgrep /mnt/usr/local/bin/ 2>/dev/null || true
 chmod 755 /mnt/usr/local/bin/cerberix-* /mnt/usr/local/bin/{grep,egrep,fgrep} 2>/dev/null || true
 [ -d /usr/share/cerberix ] && cp -r /usr/share/cerberix /mnt/usr/share/
@@ -249,7 +261,16 @@ chmod 755 /mnt/usr/local/bin/cerberix-* /mnt/usr/local/bin/{grep,egrep,fgrep} 2>
 cp -a /etc/skel/. /mnt/etc/skel/ 2>/dev/null || true
 cp /etc/systemd/system/cerberix-*.service /mnt/etc/systemd/system/ 2>/dev/null || true
 cp /etc/systemd/system/cerberix-*.timer /mnt/etc/systemd/system/ 2>/dev/null || true
-cp /usr/share/applications/cerberix-*.desktop /mnt/usr/share/applications/ 2>/dev/null || true
+if [[ -f "$ASSETS/desktop.pkg.tar.zst" ]]; then
+    install -Dm644 /usr/share/applications/cerberix-connect.desktop \
+        /mnt/usr/share/applications/cerberix-connect.desktop
+    sed -i 's@^Exec=/usr/local/bin/@Exec=/usr/bin/@' \
+        /mnt/etc/skel/.config/autostart/cerberix-{firstboot,shield}.desktop
+    sed -i 's@/cerberix-shield\.desktop$@/cerberix-control-room.desktop@' \
+        /mnt/etc/skel/.config/plank/dock1/launchers/cerberix-shield.dockitem
+else
+    cp /usr/share/applications/cerberix-*.desktop /mnt/usr/share/applications/ 2>/dev/null || true
+fi
 [ -f /etc/rkhunter.conf.local ] && cp /etc/rkhunter.conf.local /mnt/etc/rkhunter.conf.local
 # Greeter background (only; /etc/lightdm/lightdm.conf is written later in the chroot block)
 mkdir -p /mnt/etc/lightdm

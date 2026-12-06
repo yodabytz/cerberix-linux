@@ -1,0 +1,25 @@
+# Maintainer: yodabytz <hello@cerberix.org>
+pkgname=cerberix-desktop
+pkgver=1.0rc2
+pkgrel=1
+pkgdesc="Cerberix Shield Control Room and XFCE window snapping guide"
+arch=('any')
+url="https://cerberix.org"
+license=('MIT')
+depends=('python-gobject' 'gtk3' 'libdbusmenu-gtk3' 'libdbusmenu-glib'
+         'curl' 'iproute2' 'zenity' 'xfwm4')
+source=('cerberix-shield' 'cerberix-firstboot' 'cerberix-window-snapping'
+        'cerberix-control-room.desktop' 'cerberix-window-snapping.desktop')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  for name in cerberix-shield cerberix-firstboot cerberix-window-snapping; do
+    install -Dm755 "$srcdir/$name" "$pkgdir/usr/bin/$name"
+  done
+  install -Dm644 "$srcdir/cerberix-control-room.desktop" \
+      "$pkgdir/usr/share/applications/cerberix-control-room.desktop"
+  sed 's@/usr/local/bin/@/usr/bin/@g' "$srcdir/cerberix-window-snapping.desktop" \
+      > "$srcdir/cerberix-window-snapping-packaged.desktop"
+  install -Dm644 "$srcdir/cerberix-window-snapping-packaged.desktop" \
+      "$pkgdir/usr/share/applications/cerberix-window-snapping.desktop"
+}

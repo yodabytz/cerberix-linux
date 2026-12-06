@@ -5,6 +5,7 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import threading
 import time
 import gi
@@ -289,7 +290,8 @@ SNI_XML = """
 
 
 class CerberixShield:
-    def __init__(self):
+    def __init__(self, application=None, tray=True):
+        self.application = application
         self.results = [(name, "warn", "Not checked yet") for name, _ in CHECKS]
         self.overall = "warn"
         self.window = None
@@ -301,6 +303,16 @@ class CerberixShield:
         self._control_css = None
         self._vpn_process = None
         self._vpn_last = None
+        self.connection = None
+        if tray:
+            self.enable_tray()
+        self._tick()
+
+    def enable_tray(self):
+        if self.connection is not None:
+            return
+        if self.application is not None:
+            self.application.hold()
         self.pid = os.getpid()
         self.service_name = f"org.kde.StatusNotifierItem-{self.pid}-1"
         self.menu_path = "/MenuBar"
@@ -328,7 +340,6 @@ class CerberixShield:
 
         # Periodic updates
         GLib.timeout_add_seconds(30, self._tick)
-        self._tick()
 
     def _on_name_acquired(self, conn, name):
         self.service_name = name
@@ -425,8 +436,14 @@ class CerberixShield:
 
         quit_item = Dbusmenu.Menuitem.new()
         quit_item.property_set("label", "Quit")
-        quit_item.connect("item-activated", lambda i, t: Gtk.main_quit())
+        quit_item.connect("item-activated", lambda i, t: self._quit())
         root.child_append(quit_item)
+
+    def _quit(self):
+        if self.application is None:
+            Gtk.main_quit()
+        else:
+            self.application.quit()
 
     def _refresh_menu_labels(self):
         for (name, item), (n, status, detail) in zip(self.status_items, self.results):
@@ -479,12 +496,12 @@ class CerberixShield:
         self._scanning = False
         self._scan_time = time.strftime("%H:%M:%S")
         # Update menu labels
-        self._refresh_menu_labels()
-        # Notify panel of new icon
-        self.connection.emit_signal(None, "/StatusNotifierItem",
-            "org.kde.StatusNotifierItem", "NewIcon", None)
-        self.connection.emit_signal(None, "/StatusNotifierItem",
-            "org.kde.StatusNotifierItem", "NewToolTip", None)
+        if self.connection is not None:
+            self._refresh_menu_labels()
+            self.connection.emit_signal(None, "/StatusNotifierItem",
+                "org.kde.StatusNotifierItem", "NewIcon", None)
+            self.connection.emit_signal(None, "/StatusNotifierItem",
+                "org.kde.StatusNotifierItem", "NewToolTip", None)
         if self.window:
             self._update_window()
         return False
@@ -551,6 +568,8 @@ class CerberixShield:
             self.window.present()
             return False
         self.window = Gtk.Window(title="Cerberix Control Room")
+        if self.application is not None:
+            self.application.add_window(self.window)
         if self._control_css is None:
             self._control_css = Gtk.CssProvider()
             self._control_css.load_from_data(CONTROL_ROOM_CSS.encode())
@@ -708,10 +727,26 @@ class CerberixShield:
 
 def main():
     signal.signal(signal.SIGINT, signal.SIG_DFL)
-    Gtk.init(None)
-    CerberixShield()
-    Gtk.main()
+    app = Gtk.Application(application_id="org.cerberix.Shield",
+                          flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+    app.add_main_option("control-room", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+                        "Open the Control Room", None)
+    shield = None
+
+    def dispatch(application, command_line):
+        nonlocal shield
+        control_room = command_line.get_options_dict().contains("control-room")
+        if shield is None:
+            shield = CerberixShield(application, tray=not control_room)
+        elif not control_room:
+            shield.enable_tray()
+        if control_room:
+            shield.show_details()
+        return 0
+
+    app.connect("command-line", dispatch)
+    return app.run(sys.argv)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

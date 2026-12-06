@@ -52,6 +52,16 @@ elif [[ "$VERSION" == *-rc* ]]; then
     exit 1
 fi
 
+if [[ -v CERBERIX_DESKTOP_PACKAGE ]] && [[ -n "$CERBERIX_DESKTOP_PACKAGE" ]]; then
+    package="$CERBERIX_DESKTOP_PACKAGE"
+    gpg --batch --verify "$package.sig" "$package"
+    install -Dm644 "$package" "$context/install-assets/desktop.pkg.tar.zst"
+    install -Dm644 "$package.sig" "$context/install-assets/desktop.pkg.tar.zst.sig"
+elif [[ "$VERSION" == 1.0-rc2 ]]; then
+    printf 'Set CERBERIX_DESKTOP_PACKAGE to the signed desktop package for RC2.\n' >&2
+    exit 1
+fi
+
 echo "[1/3] Building ISO builder container..."
 builder="cerberix-iso-builder:$VERSION"
 tar -C "$context" -cf - . | docker build -t "$builder" -f Dockerfile.iso -

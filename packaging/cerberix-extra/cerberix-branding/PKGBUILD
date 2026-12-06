@@ -1,12 +1,12 @@
 # Maintainer: yodabytz <hello@cerberix.org>
 pkgname=cerberix-branding
-pkgver=1.0rc1
+pkgver=1.0rc2
 pkgrel=1
 pkgdesc="Cerberix Linux OS branding: os-release, survives filesystem upgrades via pacman hook"
 arch=('any')
 url="https://cerberix.org"
 license=('MIT')
-depends=('cerberix-startup-defaults')
+depends=('cerberix-startup-defaults' 'cerberix-desktop')
 install=cerberix-branding.install
 source=("cerberix-os-release"
         "99-cerberix-branding.hook")
