@@ -18,6 +18,30 @@ class StartupDefaults(unittest.TestCase):
                 p.parent.mkdir(parents=True); p.write_text("runtime-state")
                 self.assertNotEqual(self.check_overlay(tmp), 0)
                 self.assertEqual(p.read_text(), "runtime-state")
+    def test_firstboot_only_shows_once_per_desktop_user(self):
+        script = ROOT / "rootfs/usr/local/bin/cerberix-firstboot"
+        with tempfile.TemporaryDirectory() as tmp:
+            home = pathlib.Path(tmp)
+            autostart = home / ".config/autostart/cerberix-firstboot.desktop"
+            autostart.parent.mkdir(parents=True)
+            autostart.touch()
+            marker = home / ".config/cerberix/.firstboot-done"
+            calls = home / "dialog-calls"
+            launcher = home / "zenity"
+            launcher.write_text('#!/bin/sh\nprintf "%s\\n" shown >> "$HOME/dialog-calls"\n')
+            launcher.chmod(0o755)
+            env = {**os.environ, "HOME": tmp, "DISPLAY": "",
+                   "PATH": f"{tmp}:{os.defpath}"}
+            subprocess.run(["bash", str(script)], env=env, check=True)
+            self.assertFalse(marker.exists())
+            self.assertTrue(autostart.exists())
+            self.assertFalse(calls.exists())
+            env["DISPLAY"] = ":qa-test"
+            for _ in range(2):
+                subprocess.run(["bash", str(script)], env=env, check=True)
+            self.assertTrue(marker.exists())
+            self.assertFalse(autostart.exists())
+            self.assertEqual(calls.read_text(), "shown\n")
     def test_both_build_entrypoints_check_overlays(self):
         for name in ("distro/build.sh", "distro/build-iso.sh"):
             s = (ROOT / name).read_text()
