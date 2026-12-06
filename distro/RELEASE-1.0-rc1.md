@@ -59,6 +59,20 @@ UFW rules, and the WireGuard profile matched their pre-upgrade hashes after
 reboot. The upgrade preserved the old installation's disabled UFW service;
 enabling UFW by default is a fresh-install policy, not an upgrade override.
 
+## RC1 verification
+
+The signed ISO was installed in disposable QEMU guests using BIOS and UEFI.
+Both installs rejected a CD-ROM target and an ambiguous erase confirmation.
+Both booted from their installed GRUB without the ISO, started LightDM, kept
+SSH disabled, and had UFW active. In both guests, Shield's action selected the
+same `wg-quick` service to stop and restart. Test traffic through the WireGuard
+peer resumed; DNS and HTTPS worked with UFW still active. The XFCE welcome
+dialog was verified in the BIOS guest. Seventeen automated checks also passed.
+
+This is a test release, not a claim of Secure Boot or physical hardware
+compatibility. A real USB install and packaging of pre-1.0 desktop tools for
+in-place upgrades are still needed before stable 1.0.
+
 ## Publish gates
 
 - Boot the signed ISO through both UEFI and BIOS firmware, and install onto
