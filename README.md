@@ -22,9 +22,9 @@ A security-focused, desktop-ready Arch Linux derivative.
 
 ```bash
 curl https://cerberix.org/gpg.asc | gpg --import
-gpg --verify cerberix-linux-0.1.1-x86_64.iso.sig \
-            cerberix-linux-0.1.1-x86_64.iso
-sha256sum -c cerberix-linux-0.1.1-x86_64.iso.sha256
+gpg --verify cerberix-linux-0.1.3-x86_64.iso.sig \
+            cerberix-linux-0.1.3-x86_64.iso
+sha256sum -c cerberix-linux-0.1.3-x86_64.iso.sha256
 ```
 
 ---
@@ -86,8 +86,10 @@ cd cerberix-linux
 make iso
 ```
 
-Output lands in `output/cerberix-linux-<date>-x86_64.iso`. The build
+Output lands in `output/cerberix-linux-<version>-x86_64.iso`. The build
 runs `archiso` inside a throwaway Arch container — host OS irrelevant.
+Release candidates are built to a separate output directory. See the
+[1.0 RC1 checklist](distro/RELEASE-1.0-rc1.md) for the command and release gates.
 
 Publishing the website:
 

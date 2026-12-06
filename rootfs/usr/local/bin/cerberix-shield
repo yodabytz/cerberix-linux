@@ -3,6 +3,7 @@
 
 import os
 import json
+import re
 import signal
 import subprocess
 import threading
@@ -25,39 +26,85 @@ def run_cmd(cmd):
 
 
 def check_firewall():
-    # systemctl is-active needs no sudo → works for the desktop user
-    rc, out = run_cmd("systemctl is-active ufw 2>/dev/null")
-    if out.strip() == "active":
-        return "good", "Active"
-    # Fallback: world-readable config file
+    _, state = run_cmd("systemctl is-active ufw 2>/dev/null")
     try:
-        with open("/etc/ufw/ufw.conf") as f:
-            if "ENABLED=yes" in f.read():
-                return "good", "Active"
+        with open("/etc/ufw/ufw.conf", encoding="utf-8") as f:
+            enabled = any(line.strip() == "ENABLED=yes" for line in f)
     except OSError:
-        pass
-    return "bad", "DISABLED"
+        return "warn", "UFW status unavailable"
+    if not enabled:
+        return "bad", "UFW disabled"
+    return ("good", "UFW active") if state == "active" else ("warn", "UFW not running")
 
 def check_apparmor():
     rc, out = run_cmd("cat /sys/module/apparmor/parameters/enabled 2>/dev/null")
     return ("good", "Enforcing") if "Y" in out else ("bad", "Not loaded")
 
 def check_vpn():
-    # Match any WireGuard interface (wg0, cerberix-vpn, mullvad-*, …)
-    rc, out = run_cmd("ip -o link show type wireguard 2>/dev/null")
-    return ("good", "Connected") if out.strip() else ("warn", "Disconnected")
+    rc, links = run_cmd("ip -o link show up type wireguard 2>/dev/null")
+    if rc:
+        return "warn", "Tunnel status unavailable"
+    # An up interface does not establish that the peer has handshaken.
+    return ("good", "Tunnel up") if links else ("warn", "Tunnel down")
+
+def vpn_action(last=None):
+    """Return an argv, provider and identity without guessing a default tunnel."""
+    rc, links = run_cmd("ip -o link show up type wireguard 2>/dev/null")
+    if rc:
+        return None
+    active = bool(links)
+    if active:
+        _, output = run_cmd("LC_ALL=C nmcli -t -f UUID,TYPE,STATE connection show --active")
+        profiles = [parts[0] for line in output.splitlines()
+                    if len(parts := line.split(":")) == 3
+                    and parts[1:] == ["wireguard", "activated"]]
+    else:
+        _, output = run_cmd("LC_ALL=C nmcli -t -f UUID,TYPE connection show")
+        profiles = [parts[0] for line in output.splitlines()
+                    if len(parts := line.split(":")) == 2 and parts[1] == "wireguard"]
+    profiles = [p for p in profiles if re.fullmatch(
+        r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", p)]
+    if not active and last and last[0] == "nm" and last[1] in profiles:
+        profiles = [last[1]]
+    if len(profiles) == 1 and (active or not last or last[0] == "nm"):
+        profile = profiles[0]
+        return ["nmcli", "connection", "down" if active else "up", "uuid", profile], "nm", profile
+    if len(profiles) > 1:
+        return None
+
+    if active:
+        interfaces = re.findall(r"^\d+: ([a-zA-Z0-9_.+=-]{1,15}):", links, re.MULTILINE)
+        if len(interfaces) != 1:
+            return None
+        interface = interfaces[0]
+        _, state = run_cmd(f"systemctl is-active wg-quick@{interface}.service")
+        if state != "active":
+            return ["pkexec", "/usr/bin/wg-quick", "down", interface], "wg-quick", interface
+    elif last and last[0] in ("unit", "wg-quick"):
+        interface = last[1]
+        if last[0] == "wg-quick":
+            return ["pkexec", "/usr/bin/wg-quick", "up", interface], "wg-quick", interface
+    else:
+        _, output = run_cmd("systemctl list-unit-files --no-legend --no-pager 'wg-quick@*.service'")
+        interfaces = re.findall(r"^wg-quick@([a-zA-Z0-9_.+=-]{1,15})\.service\s+enabled\s", output, re.MULTILINE)
+        if len(interfaces) != 1:
+            return None
+        interface = interfaces[0]
+    return ["pkexec", "/usr/bin/systemctl", "stop" if active else "start",
+            f"wg-quick@{interface}.service"], "unit", interface
 
 def check_updates():
-    rc, out = run_cmd("checkupdates 2>/dev/null | wc -l")
-    try: c = int(out.strip())
-    except: return "warn", "Unknown"
+    rc, out = run_cmd("checkupdates 2>/dev/null")
+    if rc == 2: return "good", "Up to date"
+    if rc != 0: return "warn", "Check failed"
+    c = len(out.splitlines())
     if c == 0: return "good", "Up to date"
     if c < 10: return "warn", f"{c} pending"
     return "bad", f"{c} pending"
 
 def check_ssh():
     rc, out = run_cmd("systemctl is-active sshd 2>/dev/null")
-    if "active" not in out: return "good", "Not running"
+    if out != "active": return "good", "Not running"
     rc, out = run_cmd("grep -r 'MaxAuthTries' /etc/ssh/sshd_config.d/ 2>/dev/null")
     return ("good", "Hardened") if "3" in out else ("warn", "Not hardened")
 
@@ -67,14 +114,14 @@ def check_mac():
 
 def check_audit():
     rc, out = run_cmd("systemctl is-active auditd 2>/dev/null")
-    return ("good", "Active") if "active" in out else ("warn", "Not running")
+    return ("good", "Active") if out == "active" else ("warn", "Not running")
 
 def check_rootkit():
     rc, out = run_cmd("stat -c '%Y' /var/log/rkhunter.log 2>/dev/null")
     if rc == 0 and out.strip():
         try:
             h = (time.time() - int(out.strip())) / 3600
-            if h < 24: return "good", f"Clean ({int(h)}h)"
+            if h < 24: return "warn", f"Log updated ({int(h)}h ago)"
             return "warn", f"{int(h/24)}d ago"
         except: pass
     return "warn", "Never scanned"
@@ -150,6 +197,8 @@ class CerberixShield:
         self.overall = "good"
         self.window = None
         self.detail_widgets = {}
+        self._vpn_process = None
+        self._vpn_last = None
         self.scan()
 
         self.pid = os.getpid()
@@ -341,35 +390,42 @@ class CerberixShield:
             self._update_window()
 
     def toggle_vpn(self):
-        # Prefer NetworkManager-managed WireGuard connections (no sudo needed).
-        # Falls back to wg-quick for /etc/wireguard-based setups.
-        rc, out = run_cmd("ip -o link show type wireguard 2>/dev/null")
-        if out.strip():
-            # Down: find first active WG NM connection, or fallback to wg-quick down
-            rc, conns = run_cmd(
-                "nmcli -t -f NAME,TYPE,STATE connection show --active | "
-                "awk -F: '$2==\"wireguard\"&&$3==\"activated\"{print $1; exit}'"
-            )
-            if conns.strip():
-                subprocess.Popen(["nmcli", "connection", "down", conns.strip()])
-            else:
-                # wg-quick down against first wg-typed interface name
-                rc, iface = run_cmd(
-                    "ip -o link show type wireguard | awk -F': ' '{print $2}' | head -1"
-                )
-                if iface.strip():
-                    subprocess.Popen(["sudo", "-n", "wg-quick", "down", iface.strip()])
-        else:
-            # Up: try first inactive WG NM connection
-            rc, conns = run_cmd(
-                "nmcli -t -f NAME,TYPE connection show | "
-                "awk -F: '$2==\"wireguard\"{print $1; exit}'"
-            )
-            if conns.strip():
-                subprocess.Popen(["nmcli", "connection", "up", conns.strip()])
-            else:
-                subprocess.Popen(["sudo", "-n", "wg-quick", "up", "wg0"])
-        GLib.timeout_add_seconds(3, lambda: (self._tick(), False)[1])
+        if self._vpn_process is not None:
+            return
+        action = vpn_action(self._vpn_last)
+        if action is None:
+            self._show_vpn_error("No single WireGuard profile could be selected. "
+                                 "Choose a connection in NetworkManager or configure a wg-quick service.")
+            return
+        command, provider, identity = action
+        try:
+            self._vpn_process = Gio.Subprocess.new(
+                command, Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as error:
+            self._show_vpn_error(error.message)
+            return
+
+        def finished(process, result):
+            self._vpn_process = None
+            try:
+                _, _, error = process.communicate_utf8_finish(result)
+                if process.get_successful():
+                    self._vpn_last = (provider, identity)
+                else:
+                    self._show_vpn_error((error or "VPN command failed").strip()[:500])
+            except GLib.Error as error:
+                self._show_vpn_error(error.message)
+            self._tick()
+
+        self._vpn_process.communicate_utf8_async(None, None, finished)
+
+    def _show_vpn_error(self, detail):
+        dialog = Gtk.MessageDialog(transient_for=self.window, modal=True,
+                                   message_type=Gtk.MessageType.WARNING,
+                                   buttons=Gtk.ButtonsType.CLOSE, text="Could not toggle VPN")
+        dialog.format_secondary_text(detail)
+        dialog.connect("response", lambda widget, _: widget.destroy())
+        dialog.show()
 
     def toggle_fw(self):
         # Active → disable (via pkexec so user gets the polkit auth popup).

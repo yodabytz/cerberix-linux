@@ -7,6 +7,7 @@
 output/
 build/
 *.iso
+!distro/Dockerfile.iso
 *.iso.sig
 *.sha256
 *.img

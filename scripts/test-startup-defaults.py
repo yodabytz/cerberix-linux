@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline regression tests for the ISO and installer startup defaults."""
-import pathlib, subprocess, tempfile, unittest
+import os, pathlib, subprocess, tempfile, unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 class StartupDefaults(unittest.TestCase):
     def check_overlay(self, root):
@@ -31,6 +31,28 @@ class StartupDefaults(unittest.TestCase):
             self.assertIn("install -Dm644 /etc/systemd/journald.conf.d/60-cerberix-retention.conf", s)
             self.assertIn("/mnt/etc/systemd/journald.conf.d/60-cerberix-retention.conf", s)
             subprocess.run(["bash", "-n"], input=s, text=True, check=True)
+    def test_candidate_build_does_not_replace_an_iso(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            existing = pathlib.Path(tmp) / "cerberix-linux-1.0-rc1-x86_64.iso"
+            existing.write_bytes(b"protected")
+            result = subprocess.run(
+                ["bash", str(ROOT / "distro/build.sh")],
+                env={**os.environ, "CERBERIX_VERSION": "1.0-rc1",
+                     "CERBERIX_OUTPUT_DIR": tmp},
+                capture_output=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"Refusing to overwrite", result.stderr)
+            self.assertEqual(existing.read_bytes(), b"protected")
+    def test_generated_installer_safety_defaults(self):
+        build = (ROOT / "distro/build-iso.sh").read_text()
+        installer = build.split("<< 'INSTEOF'\n", 1)[1].split("\nINSTEOF", 1)[0]
+        first_write = installer.index('parted -s "$DISK" mklabel')
+        self.assertLess(installer.index('[[ "$CONFIRM" == "ERASE $DISK" ]]'), first_write)
+        self.assertLess(installer.index('lsblk -lnro MOUNTPOINTS "$DISK"'), first_write)
+        self.assertIn("systemctl enable ufw", installer)
+        self.assertNotIn("systemctl enable sshd", installer)
+        self.assertNotIn("keyserver.ubuntu.com", installer)
     def test_retention_and_scan_schedule(self):
         s = (ROOT / "rootfs/etc/systemd/journald.conf.d/60-cerberix-retention.conf").read_text()
         self.assertIn("SystemMaxUse=128M", s); self.assertIn("RuntimeMaxUse=64M", s)

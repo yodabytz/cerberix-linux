@@ -1,0 +1,9 @@
+FROM archlinux:latest
+
+RUN pacman -Syu --noconfirm --needed archiso git dosfstools squashfs-tools \
+    && pacman-key --init \
+    && pacman-key --populate archlinux
+
+COPY . /cerberix-profile
+WORKDIR /cerberix-profile
+CMD ["bash", "build-iso.sh"]

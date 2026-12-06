@@ -39,6 +39,7 @@ xfce4-goodies
 lightdm
 lightdm-gtk-greeter
 lightdm-gtk-greeter-settings
+polkit-gnome
 
 # Terminals
 xfce4-terminal
@@ -66,7 +67,6 @@ noto-fonts-emoji
 # Theming
 adw-gtk-theme
 papirus-icon-theme
-libappindicator-gtk3
 libayatana-appindicator
 
 # Dock
@@ -165,7 +165,7 @@ unzip
 zip
 tree
 jq
-dnsutils
+bind
 whois
 mtr
 gparted
@@ -184,10 +184,6 @@ vulkan-swrast
 
 # DNS
 dnsmasq
-
-# Chaotic-AUR (third-party prebuilt AUR repo)
-chaotic-keyring
-chaotic-mirrorlist
 
 # Entropy daemon — critical so `pacman-key --init` completes in seconds,
 # not hours, on headless VMs (low /dev/random availability).

@@ -4,6 +4,15 @@ set -e
 PROFILE_DIR="/cerberix-profile"
 WORK_DIR="/tmp/cerberix-build"
 OUT_DIR="/output"
+VERSION="${CERBERIX_VERSION:-0.1.3}"
+BUILD_CORES="${CERBERIX_BUILD_CORES:-4}"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-rc[1-9][0-9]*)?$ ]] || exit 2
+[[ "$BUILD_CORES" =~ ^[1-9][0-9]*$ ]] || exit 2
+ISO="$OUT_DIR/cerberix-linux-$VERSION-x86_64.iso"
+if [[ -e "$ISO" || -L "$ISO" ]]; then
+    printf 'Refusing to overwrite %s\n' "$ISO" >&2
+    exit 1
+fi
 
 echo "============================================"
 echo " Cerberix Linux ISO Builder — XFCE Edition"
@@ -27,6 +36,10 @@ sed -i '/^broadcom-wl$/d' "${ARCHISO_PROFILE}/packages.x86_64"
 
 # Ship the package list on the live ISO so the installer reuses it verbatim
 install -Dm644 "${PROFILE_DIR}/packages.x86_64" "${ARCHISO_PROFILE}/airootfs/etc/cerberix/packages.x86_64"
+if [[ -d "$PROFILE_DIR/install-assets" ]]; then
+    install -d "$ARCHISO_PROFILE/airootfs/usr/share/cerberix/install"
+    install -m644 "$PROFILE_DIR/install-assets/"* "$ARCHISO_PROFILE/airootfs/usr/share/cerberix/install/"
+fi
 
 bash "${PROFILE_DIR}/check-image-state.sh" "${PROFILE_DIR}/rootfs"
 
@@ -52,6 +65,10 @@ sed -i 's/iso_name="archlinux"/iso_name="cerberix-linux"/' "${ARCHISO_PROFILE}/p
 sed -i 's/iso_label="ARCH_/iso_label="CERBERIX_/' "${ARCHISO_PROFILE}/profiledef.sh"
 sed -i 's/iso_publisher="Arch Linux.*/iso_publisher="Cerberus Systems"/' "${ARCHISO_PROFILE}/profiledef.sh"
 sed -i 's/iso_application="Arch Linux.*/iso_application="Cerberix Linux"/' "${ARCHISO_PROFILE}/profiledef.sh"
+sed -i "s/^iso_version=.*/iso_version=\"$VERSION\"/" "${ARCHISO_PROFILE}/profiledef.sh"
+if [[ "$VERSION" == *-rc* ]]; then
+    sed -i "s/^airootfs_image_tool_options=.*/airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '12' '-b' '1M' '-processors' '$BUILD_CORES')/" "${ARCHISO_PROFILE}/profiledef.sh"
+fi
 
 # mkarchiso only preserves exec bits for paths listed in file_permissions;
 # inject our scripts into that array before the closing paren.
@@ -72,10 +89,10 @@ sed -i '/^)$/i\
 # Live environment — boot to terminal, no LightDM
 # LightDM only gets enabled on the INSTALLED system
 # Show welcome message on login
-cat > "${ARCHISO_PROFILE}/airootfs/etc/motd" << 'MOTDEOF'
+cat > "${ARCHISO_PROFILE}/airootfs/etc/motd" << MOTDEOF
 
   ============================================
-   Cerberix Linux 0.1.3 (Styx) — Live
+   Cerberix Linux $VERSION (Styx) — Live
   ============================================
 
    To install:  sudo cerberix-install
@@ -85,13 +102,13 @@ cat > "${ARCHISO_PROFILE}/airootfs/etc/motd" << 'MOTDEOF'
 MOTDEOF
 
 # OS branding
-cat > "${ARCHISO_PROFILE}/airootfs/etc/os-release" << 'OSEOF'
+cat > "${ARCHISO_PROFILE}/airootfs/etc/os-release" << OSEOF
 NAME="Cerberix Linux"
 ID=cerberix
 ID_LIKE=arch
-VERSION="0.1.3 (Styx)"
-VERSION_ID=0.1.3
-PRETTY_NAME="Cerberix Linux 0.1.3 (Styx)"
+VERSION="$VERSION (Styx)"
+VERSION_ID="$VERSION"
+PRETTY_NAME="Cerberix Linux $VERSION (Styx)"
 HOME_URL="https://cerberix.org"
 OSEOF
 
@@ -99,7 +116,7 @@ OSEOF
 mkdir -p "${ARCHISO_PROFILE}/airootfs/usr/local/bin"
 cat > "${ARCHISO_PROFILE}/airootfs/usr/local/bin/cerberix-install" << 'INSTEOF'
 #!/bin/bash
-set -e
+set -euo pipefail
 
 BLUE='\033[1;34m'
 GREEN='\033[1;32m'
@@ -109,7 +126,7 @@ NC='\033[0m'
 msg() { echo -e "${GREEN}[*]${NC} $1"; }
 err() { echo -e "${RED}[X]${NC} $1"; }
 
-clear
+clear 2>/dev/null || true
 echo -e "${BLUE}"
 echo "  ============================================"
 echo "   Cerberix Linux Installer"
@@ -119,26 +136,57 @@ echo -e "${NC}"
 if [[ $EUID -ne 0 ]]; then err "Run as root: sudo cerberix-install"; exit 1; fi
 
 echo "Available Disks:"
-lsblk -d -o NAME,SIZE,MODEL,TYPE | grep disk
+lsblk -d -o PATH,SIZE,MODEL,TYPE
 echo ""
-read -p "Install to disk (e.g. sda): " DISK
+read -r -p "Install to whole disk (e.g. /dev/sda): " DISK
 [[ -z "$DISK" ]] && exit 1
 [[ "$DISK" != /dev/* ]] && DISK="/dev/$DISK"
-[[ ! -b "$DISK" ]] && { err "Disk $DISK not found"; exit 1; }
+DISK=$(readlink -e -- "$DISK") || { err "Disk not found"; exit 1; }
+
+check_target() {
+    local types mounts device_type mount_targets
+    [[ -b "$DISK" ]] || { err "$DISK is not a block device"; return 1; }
+    device_type=$(lsblk -dnro TYPE "$DISK") || return 1
+    [[ "$device_type" == disk ]] || { err "$DISK is not a whole disk"; return 1; }
+    types=$(lsblk -lnro TYPE "$DISK") || return 1
+    if grep -Eqv '^(disk|part)$' <<< "$types"; then
+        err "$DISK has an active mapped device"
+        return 1
+    fi
+    mounts=$(lsblk -lnro MOUNTPOINTS "$DISK") || return 1
+    mount_targets=$(findmnt -rn -o TARGET) || return 1
+    if [[ "$mounts" =~ [^[:space:]] ]] || grep -Eq '^/mnt(/|$)' <<< "$mount_targets"; then
+        err "A partition on $DISK or /mnt is already in use. Unmount it first."
+        return 1
+    fi
+}
+check_target
+lsblk -o PATH,SIZE,MODEL,TYPE,MOUNTPOINTS "$DISK"
 
 echo ""
 echo -e "${RED}THIS WILL ERASE ALL DATA ON ${DISK}${NC}"
-read -p "Type 'yes' to continue: " CONFIRM
-[[ "$CONFIRM" != "yes" ]] && exit 1
+read -r -p "Type 'ERASE $DISK' to continue: " CONFIRM
+[[ "$CONFIRM" == "ERASE $DISK" ]] || exit 1
 
 echo ""
-read -p "Username: " USERNAME
+read -r -p "Username: " USERNAME
 [[ -z "$USERNAME" ]] && USERNAME="cerberix"
-read -sp "Password: " USERPASS
+if [[ ! "$USERNAME" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || getent passwd "$USERNAME" >/dev/null; then
+    err "Choose a valid, unused local username."
+    exit 1
+fi
+read -rs -p "Password: " USERPASS
 echo ""
+read -rs -p "Confirm password: " USERPASS_CONFIRM
+echo ""
+[[ -n "$USERPASS" && "$USERPASS" == "$USERPASS_CONFIRM" ]] || { err "Passwords must match and cannot be empty."; exit 1; }
+unset USERPASS_CONFIRM
 
-if [[ "$DISK" == *nvme* ]] || [[ "$DISK" == *mmcblk* ]]; then PART="${DISK}p"; else PART="${DISK}"; fi
+if [[ "$DISK" =~ [0-9]$ ]]; then PART="${DISK}p"; else PART="${DISK}"; fi
 
+msg "Checking Arch package mirrors before changing the disk..."
+pacman -Sy --noconfirm
+check_target
 msg "Partitioning..."
 if [[ -d /sys/firmware/efi ]]; then
     BOOT_MODE="uefi"
@@ -146,6 +194,8 @@ if [[ -d /sys/firmware/efi ]]; then
     parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB
     parted -s "$DISK" set 1 esp on
     parted -s "$DISK" mkpart primary 513MiB 100%
+    partprobe "$DISK"
+    udevadm settle
     mkfs.fat -F32 "${PART}1"
 else
     BOOT_MODE="bios"
@@ -153,6 +203,8 @@ else
     parted -s "$DISK" mkpart primary ext4 1MiB 513MiB
     parted -s "$DISK" set 1 boot on
     parted -s "$DISK" mkpart primary ext4 513MiB 100%
+    partprobe "$DISK"
+    udevadm settle
     mkfs.ext4 -q -L BOOT "${PART}1"
 fi
 
@@ -160,33 +212,30 @@ mkfs.ext4 -q -L CERBERIX "${PART}2"
 
 msg "Mounting..."
 mount "${PART}2" /mnt
+trap 'if mountpoint -q /mnt; then umount -R /mnt; fi' EXIT
 mkdir -p /mnt/boot
 mount "${PART}1" /mnt/boot
 
-msg "Bootstrapping Chaotic-AUR on live ISO (required for pacstrap)..."
-# Entropy daemon — prevents pacman-key --init from stalling for hours
-# on low-entropy VMs. Runs in the live environment only; harmless if absent.
-systemctl start haveged.service 2>/dev/null || true
-
-if ! grep -q '^\[chaotic-aur\]' /etc/pacman.conf; then
-    pacman-key --init 2>/dev/null || true
-    pacman-key --recv-key 3056513887B78AEB --keyserver keyserver.ubuntu.com 2>/dev/null
-    pacman-key --lsign-key 3056513887B78AEB 2>/dev/null
-    pacman -U --noconfirm \
-        'https://geo-mirror.chaotic.cx/chaotic-aur/chaotic-keyring.pkg.tar.zst' \
-        'https://geo-mirror.chaotic.cx/chaotic-aur/chaotic-mirrorlist.pkg.tar.zst' 2>/dev/null
-    cat >> /etc/pacman.conf <<PMEOF
-
-[chaotic-aur]
-Include = /etc/pacman.d/chaotic-mirrorlist
-PMEOF
-    pacman -Sy
-fi
-
 msg "Installing base system (this takes a while)..."
 # Reuse the same package list the live ISO was built from
-PKGS=$(grep -vE '^#|^$' /etc/cerberix/packages.x86_64 | tr '\n' ' ')
-pacstrap -K /mnt $PKGS
+mapfile -t PKGS < <(grep -vE '^[[:space:]]*(#|$)' /etc/cerberix/packages.x86_64)
+pacstrap -K /mnt "${PKGS[@]}"
+
+ASSETS=/usr/share/cerberix/install
+if [[ -f "$ASSETS/startup-defaults.pkg.tar.zst" ]]; then
+    install -d /mnt/var/lib/cerberix/install
+    install -m644 "$ASSETS/"* /mnt/var/lib/cerberix/install/
+    arch-chroot /mnt bash -e <<'PKGEOF'
+cd /var/lib/cerberix/install
+pacman-key --add gpg.asc
+pacman-key --lsign-key 49840314FFF3DFE2D6E75439577040DEDD8E521E
+pacman-key --verify startup-defaults.pkg.tar.zst.sig startup-defaults.pkg.tar.zst
+pacman -U --noconfirm ./startup-defaults.pkg.tar.zst
+if ! grep -qx '\[cerberix-extra\]' /etc/pacman.conf; then
+    printf '\n[cerberix-extra]\nSigLevel = Required DatabaseOptional\nServer = https://repo.cerberix.org/$arch/\n' >> /etc/pacman.conf
+fi
+PKGEOF
+fi
 
 msg "Installing Cerberix customizations..."
 cp -r /usr/local/bin/cerberix-* /mnt/usr/local/bin/ 2>/dev/null || true
@@ -208,12 +257,12 @@ install -Dm644 /etc/systemd/journald.conf.d/60-cerberix-retention.conf \
     /mnt/etc/systemd/journald.conf.d/60-cerberix-retention.conf
 
 msg "Generating fstab..."
-genfstab -U /mnt >> /mnt/etc/fstab
+genfstab -U /mnt > /mnt/etc/fstab
 
 msg "Configuring system (locale, hostname, time)..."
-arch-chroot /mnt /bin/bash <<CHROOT
+arch-chroot /mnt /bin/bash -e <<CHROOT
 ln -sf /usr/share/zoneinfo/America/New_York /etc/localtime
-hwclock --systohc
+hwclock --systohc || true
 echo "en_US.UTF-8 UTF-8" > /etc/locale.gen
 locale-gen
 echo "LANG=en_US.UTF-8" > /etc/locale.conf
@@ -243,11 +292,7 @@ if ! printf '%s:%s\n' "${USERNAME}" "${USERPASS}" | arch-chroot /mnt chpasswd; t
     exit 1
 fi
 
-msg "Setting password for root..."
-if ! printf '%s:%s\n' "root" "${USERPASS}" | arch-chroot /mnt chpasswd; then
-    err "chpasswd failed for root — aborting"
-    exit 1
-fi
+unset USERPASS
 
 # ---- Sanity check: confirm the account is usable before we continue ----
 msg "Verifying user account..."
@@ -263,8 +308,9 @@ case "$USER_HASH" in
 esac
 msg "User ${USERNAME} verified: valid shadow hash present"
 
-msg "Configuring sudo, autologin, lightdm..."
-arch-chroot /mnt /bin/bash <<CHROOT
+msg "Configuring sudo, LightDM, and the firewall..."
+cp --remove-destination /etc/os-release /mnt/etc/os-release
+arch-chroot /mnt /bin/bash -e <<CHROOT
 echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/wheel
 chmod 440 /etc/sudoers.d/wheel
 
@@ -300,8 +346,10 @@ grub-mkconfig -o /boot/grub/grub.cfg
 systemctl enable NetworkManager
 systemctl enable lightdm
 systemctl enable bluetooth
-systemctl enable sshd
 systemctl enable docker
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+grep -qx 'ENABLED=yes' /etc/ufw/ufw.conf
+systemctl enable ufw
 systemctl enable vmtoolsd 2>/dev/null || true
 systemctl enable haveged 2>/dev/null || true
 systemctl disable NetworkManager-wait-online.service 2>/dev/null || true
@@ -311,16 +359,6 @@ systemctl disable syslog-ng.service syslog-ng@default.service 2>/dev/null || tru
 systemctl enable cerberix-rkhunter.timer 2>/dev/null || true
 systemctl enable cerberix-update.timer 2>/dev/null || true
 
-# OS branding
-cat > /etc/os-release <<OSEOF2
-NAME="Cerberix Linux"
-ID=cerberix
-ID_LIKE=arch
-VERSION="0.1.3 (Styx)"
-VERSION_ID=0.1.3
-PRETTY_NAME="Cerberix Linux 0.1.3 (Styx)"
-HOME_URL="https://cerberix.org"
-OSEOF2
 rm -f /etc/arch-release
 
 # SSH hardening (drop-in so upstream updates don't clobber it)
@@ -358,16 +396,6 @@ ethernet.cloned-mac-address=preserve
 wifi.scan-rand-mac-address=yes
 NMEOF
 
-# Chaotic-AUR (trust key + register repo on installed system)
-pacman-key --recv-key 3056513887B78AEB --keyserver keyserver.ubuntu.com
-pacman-key --lsign-key 3056513887B78AEB
-if ! grep -q '^\[chaotic-aur\]' /etc/pacman.conf; then
-    cat >> /etc/pacman.conf <<'CHAOTICEOF2'
-
-[chaotic-aur]
-Include = /etc/pacman.d/chaotic-mirrorlist
-CHAOTICEOF2
-fi
 CHROOT
 
 msg "Cleaning up..."
@@ -378,7 +406,7 @@ echo -e "${GREEN}============================================${NC}"
 echo -e "${GREEN} Cerberix Linux installed!${NC}"
 echo -e "${GREEN} Remove ISO and reboot.${NC}"
 echo -e "${GREEN} Username: ${USERNAME}${NC}"
-echo -e "${GREEN} Auto-login + XFCE desktop${NC}"
+echo -e "${GREEN} Sign in to the XFCE desktop with the account you created.${NC}"
 echo -e "${GREEN}============================================${NC}"
 INSTEOF
 chmod 755 "${ARCHISO_PROFILE}/airootfs/usr/local/bin/cerberix-install"
@@ -389,36 +417,12 @@ cat > "${ARCHISO_PROFILE}/airootfs/etc/modprobe.d/vmware.conf" << 'VMEOF'
 options vmwgfx enable_fbdev=1
 VMEOF
 
-# Chaotic-AUR bootstrap (host keyring + profile pacman.conf)
-echo ""
-echo "Setting up Chaotic-AUR..."
-pacman-key --init 2>/dev/null || true
-pacman-key --recv-key 3056513887B78AEB --keyserver keyserver.ubuntu.com
-pacman-key --lsign-key 3056513887B78AEB
-pacman -U --noconfirm \
-    'https://geo-mirror.chaotic.cx/chaotic-aur/chaotic-keyring.pkg.tar.zst' \
-    'https://geo-mirror.chaotic.cx/chaotic-aur/chaotic-mirrorlist.pkg.tar.zst'
-
-if ! grep -q '^\[chaotic-aur\]' "${ARCHISO_PROFILE}/pacman.conf"; then
-    cat >> "${ARCHISO_PROFILE}/pacman.conf" <<'CHAOTICEOF'
-
-[chaotic-aur]
-Include = /etc/pacman.d/chaotic-mirrorlist
-CHAOTICEOF
-fi
-
 echo ""
 echo "Building ISO..."
 mkarchiso -v -w "${WORK_DIR}" -o "${OUT_DIR}" "${ARCHISO_PROFILE}"
 
 echo ""
-cd "${OUT_DIR}"
-latest_iso="$(ls -t cerberix-linux-*.iso | head -n 1)"
-if [ -n "${latest_iso}" ] && [ "${latest_iso}" != "cerberix-linux-0.1.3-x86_64.iso" ]; then
-    mv -f "${latest_iso}" "cerberix-linux-0.1.3-x86_64.iso"
-fi
-
 echo "============================================"
 echo " Cerberix Linux XFCE ISO built!"
-ls -lh "${OUT_DIR}/"cerberix-linux-*
+ls -lh "$ISO"
 echo "============================================"

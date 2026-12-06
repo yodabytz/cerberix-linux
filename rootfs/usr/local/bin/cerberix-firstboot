@@ -18,16 +18,11 @@ zenity --info $ICON_ARG \
     --width=460 --height=300 \
     --text="<b>Welcome to Cerberix Linux</b>
 
-Your system is already hardened on first boot:
+<i>Cerberix Shield</i> in your system tray shows your current
+firewall and VPN status. A fresh install enables the UFW
+firewall and schedules a rootkit check. SSH is not started
+automatically. VPN connections require a profile you supply.
 
-  • Firewall (nftables + ufw)  <b>active</b>
-  • Intrusion detection (rkhunter, lynis)  <b>scheduled</b>
-  • File integrity monitoring (AIDE)
-  • Kernel hardening  <b>applied</b>
-  • SSH hardening  <b>applied</b>
-
-<i>Cerberix Shield</i> in your system tray shows security
-status at a glance.
 <i>Cerberix Connect</i> pairs with the firewall appliance
 if you run one (optional).
 
