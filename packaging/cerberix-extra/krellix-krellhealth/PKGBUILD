@@ -1,7 +1,7 @@
 # Maintainer: yodabytz <hello@cerberix.org>
 pkgname=krellix-krellhealth
 pkgver=0.1.2
-pkgrel=6
+pkgrel=7
 arch=('x86_64' 'aarch64')
 url='https://github.com/yodabytz/krellix'
 license=('GPL-3.0-or-later')
@@ -17,17 +17,20 @@ options=('!debug')
 source=("krellix-$pkgver.tar.gz"
         "fix-kernel-module-match.patch"
         "theme-heart-artwork.patch"
-        "theme-heart-size.patch")
+        "theme-heart-size.patch"
+        "theme-status-artwork.patch")
 sha256sums=('18bc7af94d5db7bec2d50c8cb09e14fb244f994152d1006669efa51792e1ba45'
             'bc02787a3e492912fcf528e3415167cd94ed0811390b17296f33d88639add6ca'
             '7b67d67d6aeb4a341eeedf7449ade93796bcf92a86e14edd7c828c92c16bd435'
-            '60a6b4bf7841e896a16f55ac39a0fa70200437713b14bd0d87f07447b9a5bc42')
+            '60a6b4bf7841e896a16f55ac39a0fa70200437713b14bd0d87f07447b9a5bc42'
+            '2e11663e1bff18ea2636f81035345ec1184997c4f3a26daf477ae5f98ad59f3a')
 
 prepare() {
     cd "krellix-$pkgver"
     patch -Np1 -i "$srcdir/fix-kernel-module-match.patch"
     patch --fuzz=0 -Np1 -i "$srcdir/theme-heart-artwork.patch"
     patch --fuzz=0 -Np1 -i "$srcdir/theme-heart-size.patch"
+    patch --fuzz=0 -Np1 -i "$srcdir/theme-status-artwork.patch"
 }
 
 build() {
