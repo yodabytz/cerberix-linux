@@ -14,7 +14,9 @@ work=$(mktemp -d /run/cerberix-rkhunter.XXXXXXXX) || exit 1
 trap 'rm -rf -- "$work"' EXIT
 output="$work/scan"
 
-/usr/bin/rkhunter --check --sk --nocolors --lang en > "$output" 2>&1
+helper=/usr/bin/cerberix-scan-status
+if [[ ! -x "$helper" ]]; then helper=/usr/local/bin/cerberix-scan-status; fi
+"$helper" run rootkit > "$output" 2>&1
 rc=$?
 
 if (( rc == 0 )); then

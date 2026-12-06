@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Run a local security scan and publish only verified completion counts."""
+
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+
+RESULTS = Path("/var/lib/cerberix-scan-results")
+TOOLS = {
+    "lynis": ("/var/log/lynis.log", ["/usr/bin/lynis", "audit", "system", "--quick", "--no-colors"]),
+    "rootkit": ("/var/log/rkhunter.log",
+                ["/usr/bin/rkhunter", "--check", "--sk", "--nocolors", "--lang", "en"]),
+}
+LOG_LIMIT = 4 * 1024 * 1024
+
+
+def fingerprint(info):
+    return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns]
+
+
+def read_root_file(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+            raise ValueError(f"Not a trusted root-owned log: {path}")
+        if info.st_size > LOG_LIMIT:
+            stream.seek(-LOG_LIMIT, os.SEEK_END)
+        payload = stream.read(LOG_LIMIT)
+        if fingerprint(os.fstat(stream.fileno())) != fingerprint(info):
+            raise ValueError(f"Log changed while reading: {path}")
+    return payload.decode("utf-8", errors="replace"), info
+
+
+def parse_rootkit(log):
+    start = log.rfind("Info: Start date is")
+    summary = log.rfind("System checks summary")
+    end = log.rfind("Info: End date is")
+    if not 0 <= start < summary < end:
+        return None
+    section = log[summary:end]
+    suspect = re.search(r"Suspect files:\s*(\d+)", section)
+    rootkits = re.search(r"Possible rootkits:\s*(\d+)", section)
+    if not suspect or not rootkits:
+        return None
+    return {"suspect_files": int(suspect[1]), "possible_rootkits": int(rootkits[1])}
+
+
+def parse_lynis(log, report):
+    if not log.rstrip().endswith("Lynis ended successfully."):
+        return None
+    if "finish=true" not in report.splitlines():
+        return None
+    tests = re.findall(r"Tests performed:\s*(\d+)", log)
+    if not tests:
+        return None
+    return {"tests": int(tests[-1]),
+            "findings": sum(line.startswith("warning[]=") for line in report.splitlines())}
+
+
+def collect(kind):
+    log, info = read_root_file(TOOLS[kind][0])
+    if kind == "lynis":
+        report, report_info = read_root_file("/var/log/lynis-report.dat")
+        if abs(info.st_mtime_ns - report_info.st_mtime_ns) > 15_000_000_000:
+            raise ValueError("Lynis report and log are from different runs")
+        summary = parse_lynis(log, report)
+    else:
+        summary = parse_rootkit(log)
+    if summary is None:
+        raise ValueError("No completed scan could be verified")
+    return {**summary, "log": fingerprint(info)}
+
+
+def publish(kind, result):
+    RESULTS.mkdir(mode=0o755, exist_ok=True)
+    info = RESULTS.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+        raise ValueError("The scan summary directory is not trusted")
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=RESULTS, delete=False) as stream:
+            temp = Path(stream.name)
+            json.dump(result, stream)
+        temp.chmod(0o644)
+        temp.replace(RESULTS / f"{kind}.json")
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
+
+def main():
+    if os.geteuid() != 0:
+        print("An administrator must run this command.", file=sys.stderr)
+        return 1
+    if len(sys.argv) != 3 or sys.argv[1] not in ("run", "record") or sys.argv[2] not in TOOLS:
+        print("Usage: cerberix-scan-status run|record lynis|rootkit", file=sys.stderr)
+        return 2
+
+    mode, kind = sys.argv[1:]
+    code = 0
+    try:
+        path, argv = TOOLS[kind]
+        if mode == "run":
+            previous = fingerprint(os.stat(path)) if os.path.isfile(path) else None
+            code = subprocess.run(argv, check=False).returncode
+            if code != 0 and not (kind == "rootkit" and code == 1):
+                return code if code > 0 else 1
+            if previous == fingerprint(os.stat(path)):
+                raise ValueError("The scan did not update its log")
+        publish(kind, collect(kind))
+    except (OSError, ValueError) as error:
+        print(f"Scan summary unavailable: {error}", file=sys.stderr)
+        return code or 1
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -81,6 +81,7 @@ sed -i '/^)$/i\
   ["/usr/local/bin/cerberix-fw-setup"]="0:0:0755"\
   ["/usr/local/bin/cerberix-notify"]="0:0:0755"\
   ["/usr/local/bin/cerberix-rkhunter-check"]="0:0:0755"\
+  ["/usr/local/bin/cerberix-scan-status"]="0:0:0755"\
   ["/usr/local/bin/cerberix-shield"]="0:0:0755"\
   ["/usr/local/bin/cerberix-update"]="0:0:0755"\
   ["/usr/local/bin/cerberix-window-snapping"]="0:0:0755"\
@@ -250,7 +251,7 @@ msg "Installing Cerberix customizations..."
 for tool in /usr/local/bin/cerberix-*; do
     if [[ -f "$ASSETS/desktop.pkg.tar.zst" ]]; then
         case "$tool" in
-            */cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping|*/cerberix-firewall) continue ;;
+            */cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping|*/cerberix-firewall|*/cerberix-scan-status) continue ;;
         esac
     fi
     install -Dm755 "$tool" "/mnt$tool"

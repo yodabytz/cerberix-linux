@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -20,9 +21,11 @@ from gi.repository import Gtk, GLib, Gio, Dbusmenu, Pango
 
 ICON_DIR = "/usr/share/cerberix/icons"
 SECURITY_SCANS = {
-    "Lynis audit": (["/usr/bin/lynis", "audit", "system", "--quick", "--no-colors"], "/var/log/lynis.log"),
-    "Rootkit scan": (["/usr/bin/rkhunter", "--check", "--sk", "--nocolors", "--lang", "en"], "/var/log/rkhunter.log"),
+    "Lynis audit": ("lynis", "/var/log/lynis.log"),
+    "Rootkit scan": ("rootkit", "/var/log/rkhunter.log"),
 }
+SCAN_SUMMARIES = Path("/var/lib/cerberix-scan-results")
+STATUS_MARKERS = {"good": "\u2713", "review": "\u2713", "warn": "\u25b3", "bad": "!", "info": "\u00b7"}
 
 
 def run_cmd(cmd):
@@ -181,15 +184,48 @@ def check_audit():
     return ("good", "Active") if out == "active" else ("warn", "Not running")
 
 def scan_log_status(name):
-    path = SECURITY_SCANS[name][1]
+    kind, path = SECURITY_SCANS[name]
     try:
-        modified = os.stat(path).st_mtime
+        info = os.stat(path)
     except FileNotFoundError:
-        return "warn", "No scan log found"
+        return "info", "No scan log found"
     except OSError:
         return "warn", "Scan log unavailable"
-    at = time.strftime("%b %d, %H:%M", time.localtime(modified))
-    return "warn", f"Log updated {at}"
+    at = time.strftime("%b %d, %H:%M", time.localtime(info.st_mtime))
+    try:
+        summary_path = SCAN_SUMMARIES / f"{kind}.json"
+        selected = summary_path.lstat()
+        if not stat.S_ISREG(selected.st_mode) or selected.st_uid != 0 or selected.st_mode & 0o022:
+            raise ValueError("Scan summary is not trusted")
+        with summary_path.open(encoding="utf-8") as summary_file:
+            record = json.loads(summary_file.read(4096))
+        fingerprint = [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns]
+        if isinstance(record, dict) and record.get("log") == fingerprint:
+            result = interpret_scan_summary(kind, record)
+            if result is not None:
+                status, detail = result
+                return status, f"{detail} ({at})"
+    except (OSError, ValueError):
+        pass
+    return "info", f"Log updated {at}; completion not verified"
+
+
+def interpret_scan_summary(kind, record):
+    def count(key):
+        value = record.get(key)
+        return value if type(value) is int and value >= 0 else None
+
+    if kind == "lynis":
+        tests, findings = count("tests"), count("findings")
+        if tests is None or findings is None:
+            return None
+        return ("review" if findings else "good",
+                f"Completed: {tests} tests, {findings} findings")
+    suspect, possible = count("suspect_files"), count("possible_rootkits")
+    if suspect is None or possible is None:
+        return None
+    return ("bad" if possible else "warn" if suspect else "good",
+            f"Completed: {possible} possible rootkits, {suspect} files flagged")
 
 
 def scan_outcome(name, code, output):
@@ -455,7 +491,7 @@ class CerberixShield:
         self.status_items = []
         for name, status, detail in self.results:
             item = Dbusmenu.Menuitem.new()
-            icon = {"good": "✓", "warn": "⚠", "bad": "✗"}.get(status, "?")
+            icon = STATUS_MARKERS.get(status, "?")
             item.property_set("label", f"{icon} {name}: {detail}")
             item.property_set_bool("enabled", False)
             root.child_append(item)
@@ -521,13 +557,17 @@ class CerberixShield:
 
     def _refresh_menu_labels(self):
         for (name, item), (n, status, detail) in zip(self.status_items, self.results):
-            icon = {"good": "✓", "warn": "⚠", "bad": "✗"}.get(status, "?")
-            detail = self._security_detail(name, detail)
+            status, detail = self._security_display(name, status, detail)
+            icon = STATUS_MARKERS.get(status, "?")
             item.property_set("label", f"{icon} {name}: {detail}")
 
     def _sni_get_prop(self, conn, sender, obj_path, iface, prop, *args):
         icon_name = {"good": "shield-green", "warn": "shield-yellow", "bad": "shield-red"}[self.overall]
-        labels = {"good": "No warnings reported", "warn": "Review status", "bad": "Needs attention"}
+        review = [name for name, status, _ in self.results if status in ("warn", "review", "bad")]
+        if self.overall == "good":
+            label = "No issues reported by completed checks"
+        else:
+            label = f"Review: {', '.join(review[:4])}" if review else "Checking status"
         props = {
             "Category": GLib.Variant("s", "ApplicationStatus"),
             "Id": GLib.Variant("s", "cerberix-shield"),
@@ -538,7 +578,7 @@ class CerberixShield:
             "IconName": GLib.Variant("s", icon_name),
             "ToolTip": GLib.Variant("(sa(iiay)ss)", (
                 "", [], "Cerberix Shield",
-                f"Status: {labels[self.overall]}")),
+                label)),
             "ItemIsMenu": GLib.Variant("b", False),
             "Menu": GLib.Variant("o", self.menu_path),
         }
@@ -568,7 +608,7 @@ class CerberixShield:
     def _update_after_scan(self, results):
         self.results = results
         states = {status for _, status, _ in results}
-        self.overall = "bad" if "bad" in states else "warn" if "warn" in states else "good"
+        self.overall = "bad" if "bad" in states else "warn" if states & {"warn", "review"} else "good"
         self._scanning = False
         self._scan_time = time.strftime("%H:%M:%S")
         # Update menu labels
@@ -702,10 +742,12 @@ class CerberixShield:
         dialog.connect("response", lambda widget, _: widget.destroy())
         dialog.show()
 
-    def _security_detail(self, name, default):
+    def _security_display(self, name, status, detail):
         if name == self._security_running:
-            return "Waiting for authorization or scanning..."
-        return self._security_results.get(name, default)
+            return "info", "Waiting for authorization or scanning..."
+        if status == "info" and name in self._security_results:
+            return status, self._security_results[name]
+        return status, detail
 
     def _refresh_security_actions(self):
         available = self._security_running is None
@@ -726,14 +768,17 @@ class CerberixShield:
     def _run_security_scan(self, name):
         if self._security_running is not None:
             return
-        argv, log = SECURITY_SCANS[name]
+        kind, log = SECURITY_SCANS[name]
+        helper = "/usr/bin/cerberix-scan-status"
+        if not os.access(helper, os.X_OK):
+            helper = "/usr/local/bin/cerberix-scan-status"
         self._security_running = name
         self.show_details()
         self.detail_widgets["system_checks"].set_expanded(True)
         self._update_security_ui()
         try:
             self._security_process = Gio.Subprocess.new(
-                ["/usr/bin/pkexec", *argv],
+                ["/usr/bin/pkexec", helper, "run", kind],
                 Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
         except GLib.Error as error:
             self._report_security_scan(name, "Could not start", error.message)
@@ -904,7 +949,7 @@ class CerberixShield:
     def _update_window(self):
         widgets = self.detail_widgets
         for name, status, detail in self.results:
-            detail = self._security_detail(name, detail)
+            status, detail = self._security_display(name, status, detail)
             if name in ("Firewall", "VPN"):
                 context = widgets[name].get_style_context()
                 for state in ("good", "warn", "bad"):
@@ -915,7 +960,7 @@ class CerberixShield:
                     context.add_class(f"control-{status}")
                 widgets[name].set_text(f"{name}\n{detail}")
             else:
-                icon = {"good": "\u2713", "warn": "\u25b3", "bad": "!"}[status]
+                icon = STATUS_MARKERS.get(status, "?")
                 widgets[name].set_text(f"{icon}  {detail}")
                 if name == "Updates":
                     widgets["system_checks"].set_label(f"System checks (updates: {detail})")

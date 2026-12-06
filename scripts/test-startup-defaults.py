@@ -110,7 +110,7 @@ class StartupDefaults(unittest.TestCase):
         installer = build.split("<< 'INSTEOF'\n", 1)[1].split("\nINSTEOF", 1)[0]
         self.assertIn("pacman-key --verify desktop.pkg.tar.zst.sig desktop.pkg.tar.zst", installer)
         self.assertIn("pacman -U --noconfirm ./startup-defaults.pkg.tar.zst ./desktop.pkg.tar.zst", installer)
-        self.assertIn("*/cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping|*/cerberix-firewall) continue", installer)
+        self.assertIn("*/cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping|*/cerberix-firewall|*/cerberix-scan-status) continue", installer)
         self.assertIn("/mnt/etc/skel/.config/autostart/cerberix-{firstboot,shield}.desktop", installer)
         package = (ROOT / "packaging/cerberix-extra/cerberix-desktop/PKGBUILD").read_text()
         self.assertIn('$pkgdir/usr/bin/$name', package)
@@ -134,6 +134,7 @@ class StartupDefaults(unittest.TestCase):
         self.assertIn("mktemp -d /run/cerberix-rkhunter.", script)
         self.assertNotIn("/tmp/rkhunter-scan", script)
         self.assertNotIn("--propupd", script)
+        self.assertIn('"$helper" run rootkit', script)
         self.assertIn('exit "$rc"', script)
         schedule = ROOT / "packaging/cerberix-extra/cerberix-desktop/70-desktop-scan.conf"
         self.assertIn("ExecStart=/usr/bin/cerberix-rkhunter-check", schedule.read_text())

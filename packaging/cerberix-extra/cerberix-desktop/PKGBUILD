@@ -1,7 +1,7 @@
 # Maintainer: yodabytz <hello@cerberix.org>
 pkgname=cerberix-desktop
 pkgver=1.0rc2
-pkgrel=2
+pkgrel=3
 pkgdesc="Cerberix Shield Control Room and XFCE window snapping guide"
 arch=('any')
 url="https://cerberix.org"
@@ -9,12 +9,12 @@ license=('MIT')
 depends=('python-gobject' 'gtk3' 'libdbusmenu-gtk3' 'libdbusmenu-glib'
          'curl' 'iproute2' 'lynis' 'polkit' 'rkhunter' 'ufw' 'zenity' 'xfwm4')
 source=('cerberix-shield' 'cerberix-firstboot' 'cerberix-window-snapping' 'cerberix-firewall'
-        'cerberix-rkhunter-check' '70-desktop-scan.conf'
+        'cerberix-rkhunter-check' 'cerberix-scan-status' '70-desktop-scan.conf'
         'cerberix-control-room.desktop' 'cerberix-window-snapping.desktop')
-sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 package() {
-  for name in cerberix-shield cerberix-firstboot cerberix-window-snapping cerberix-firewall cerberix-rkhunter-check; do
+  for name in cerberix-shield cerberix-firstboot cerberix-window-snapping cerberix-firewall cerberix-rkhunter-check cerberix-scan-status; do
     install -Dm755 "$srcdir/$name" "$pkgdir/usr/bin/$name"
   done
   install -Dm644 "$srcdir/cerberix-control-room.desktop" \

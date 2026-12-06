@@ -4,6 +4,7 @@
 import ast
 from pathlib import Path
 import re
+import runpy
 import unittest
 from unittest.mock import Mock, mock_open
 
@@ -13,7 +14,7 @@ tree = ast.parse(SCRIPT.read_text())
 
 def functions(command, ufw_config="ENABLED=yes\n", probe=None):
     names = {"check_firewall", "check_vpn", "vpn_action", "check_updates", "check_audit", "check_ssh",
-             "check_connection", "scan_outcome"}
+             "check_connection", "scan_outcome", "interpret_scan_summary"}
     code = ast.Module(body=[node for node in tree.body
                            if isinstance(node, ast.FunctionDef) and node.name in names], type_ignores=[])
     scope = {"run_cmd": Mock(side_effect=command), "run_probe": Mock(side_effect=probe),
@@ -60,6 +61,26 @@ class ShieldTest(unittest.TestCase):
         self.assertEqual(outcome("Rootkit scan", 1, "A scan could not start"), "Failed (exit 1)")
         self.assertEqual(outcome("Rootkit scan", 1, marker), "Completed; review findings")
         self.assertEqual(outcome("Rootkit scan", None, ""), "Interrupted")
+
+    def test_scan_completion_is_not_the_same_as_clean_findings(self):
+        interpret = functions(None)["interpret_scan_summary"]
+        self.assertEqual(interpret("lynis", {"tests": 252, "findings": 3})[0], "review")
+        self.assertEqual(interpret("rootkit", {"possible_rootkits": 0, "suspect_files": 63})[0], "warn")
+        self.assertEqual(interpret("rootkit", {"possible_rootkits": 1, "suspect_files": 0})[0], "bad")
+        self.assertEqual(interpret("rootkit", {"possible_rootkits": 0, "suspect_files": 0})[0], "good")
+        self.assertIsNone(interpret("rootkit", {"possible_rootkits": 0}))
+
+    def test_scan_summary_rejects_incomplete_logs_and_reports(self):
+        scanner = runpy.run_path(str(SCRIPT.with_name("cerberix-scan-status")))
+        finished = ("[01:00:00] Info: Start date is date\n[01:01:00] System checks summary\n"
+                    "[01:01:00] Suspect files: 63\n[01:01:00] Possible rootkits: 0\n"
+                    "[01:01:01] Info: End date is date\n")
+        self.assertEqual(scanner["parse_rootkit"](finished), {"suspect_files": 63, "possible_rootkits": 0})
+        self.assertIsNone(scanner["parse_rootkit"](finished + "[02:00:00] Info: Start date is date\n"))
+        lynis = "Tests performed: 252\nLynis ended successfully.\n"
+        self.assertIsNone(scanner["parse_lynis"](lynis, "warning[]=test\n"))
+        self.assertEqual(scanner["parse_lynis"](lynis, "warning[]=test\nfinish=true\n"),
+                         {"tests": 252, "findings": 1})
 
     def test_reconnect_same_systemd_tunnel(self):
         external = "a0000001-0000-4000-8000-000000000001"

@@ -10,17 +10,27 @@ and [detached signature](https://cerberix.org/download/testing/1.0-rc2/cerberix-
 ## Desktop package update
 
 The original RC2 ISO contains desktop package revision 1. Install
-`cerberix-desktop 1.0rc2-2` from the signed RC2 repository before using
+`cerberix-desktop 1.0rc2-3` from the signed RC2 repository before using
 Shield's firewall control. Enable Firewall now preserves existing rules
 and checks UFW's result. Disable Firewall requires confirmation and no
 longer relies on the state of a one-shot systemd service to decide what to do.
 
 The scan buttons show progress, authorization cancellation, and their last
-observed outcome. A new log alone does not prove a scan completed or found
-no issues. **Audit service** is the independent auditd daemon; the kernel
+observed outcome. The tray also reads a root-owned summary of a verified
+completed scan; it will not treat a changed or incomplete log as a passed
+scan. A Lynis checkmark means the audit completed; the findings count stays
+visible and can keep the overall badge amber. Rootkit warnings still show as
+findings to review. **Audit service** is the independent auditd daemon; the kernel
 option `audit=0` prevents that service from starting but does not prevent
 Lynis from running. On desktops without a Polkit authentication agent,
 run the scans from a terminal with administrator authorization.
+
+An older VMware clone with AppArmor ordered after BPF produced audit
+startup failures when kernel auditing was enabled. The clone was retested
+with AppArmor ordered before BPF, as in the RC installer. Both modules
+remained loaded, auditd wrote a test event, and no kernel audit events
+were lost during the check. The desktop package does not change an
+existing installation's bootloader configuration.
 
 ## Desktop
 
