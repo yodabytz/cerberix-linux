@@ -41,19 +41,23 @@ class StartupDefaults(unittest.TestCase):
     def test_shell_syntax(self):
         for name in ("distro/build.sh", "distro/build-iso.sh", "distro/check-image-state.sh", "rootfs/usr/local/bin/cerberix-rkhunter-check"):
             subprocess.run(["bash", "-n", str(ROOT / name)], check=True)
-    def test_background_logger_preserves_lifecycle(self):
+    def test_background_services_preserve_lifecycle(self):
         package = ROOT / "packaging/cerberix-extra/cerberix-startup-defaults"
-        dropin = package / "60-background-logger.conf"
-        directives = [line for line in dropin.read_text().splitlines()
-                      if line and not line.startswith("#")]
-        self.assertEqual(directives, [
-            "[Unit]", "DefaultDependencies=no", "Requires=sysinit.target",
-            "After=sysinit.target basic.target", "Conflicts=shutdown.target",
-            "Before=shutdown.target",
-        ])
-        self.assertIn(
-            "/syslog-ng@default.service.d/60-background-logger.conf",
-            (package / "PKGBUILD").read_text(),
-        )
+        for service, filename in (
+            ("syslog-ng@default", "60-background-logger.conf"),
+            ("docker", "60-background-docker.conf"),
+        ):
+            with self.subTest(service=service):
+                directives = [line for line in (package / filename).read_text().splitlines()
+                              if line and not line.startswith("#")]
+                self.assertEqual(directives, [
+                    "[Unit]", "DefaultDependencies=no", "Requires=sysinit.target",
+                    "After=sysinit.target basic.target", "Conflicts=shutdown.target",
+                    "Before=shutdown.target",
+                ])
+                self.assertIn(
+                    f"/{service}.service.d/{filename}",
+                    (package / "PKGBUILD").read_text(),
+                )
 if __name__ == "__main__":
     unittest.main(verbosity=2)

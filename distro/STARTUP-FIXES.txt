@@ -42,3 +42,8 @@ deliberately slow syslog-ng startup. Check that the graphical target starts
 first, messages written before readiness reach both the journal and the
 configured log file, the logger can be stopped and restarted, and a disabled
 logger stays disabled.
+
+Package revision 0.1.3-3: Docker still starts if enabled and restores the
+same containers, but boot targets need not wait for the engine to report
+ready. Explicit Docker dependencies still wait; its socket permissions,
+runtime/network dependencies, and shutdown ordering are unchanged.
