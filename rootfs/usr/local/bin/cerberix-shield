@@ -54,10 +54,24 @@ def vpn_action(last=None):
         return None
     active = bool(links)
     if active:
+        interfaces = re.findall(r"^\d+: ([a-zA-Z0-9_.+=-]{1,15}):", links, re.MULTILINE)
+        if len(links.splitlines()) != 1 or len(interfaces) != 1:
+            return None
+        interface = interfaces[0]
+        unit = f"wg-quick@{interface}.service"
+        # NetworkManager also lists externally created WireGuard interfaces.
+        rc, state = run_cmd(f"systemctl is-active {unit}")
+        if rc == 0 and state == "active":
+            return ["pkexec", "/usr/bin/systemctl", "stop", unit], "unit", interface
         _, output = run_cmd("LC_ALL=C nmcli -t -f UUID,TYPE,STATE connection show --active")
         profiles = [parts[0] for line in output.splitlines()
                     if len(parts := line.split(":")) == 3
                     and parts[1:] == ["wireguard", "activated"]]
+    elif last and last[0] in ("unit", "wg-quick"):
+        provider, interface = last
+        if provider == "wg-quick":
+            return ["pkexec", "/usr/bin/wg-quick", "up", interface], provider, interface
+        return ["pkexec", "/usr/bin/systemctl", "start", f"wg-quick@{interface}.service"], provider, interface
     else:
         _, output = run_cmd("LC_ALL=C nmcli -t -f UUID,TYPE connection show")
         profiles = [parts[0] for line in output.splitlines()
@@ -73,25 +87,13 @@ def vpn_action(last=None):
         return None
 
     if active:
-        interfaces = re.findall(r"^\d+: ([a-zA-Z0-9_.+=-]{1,15}):", links, re.MULTILINE)
-        if len(interfaces) != 1:
-            return None
-        interface = interfaces[0]
-        _, state = run_cmd(f"systemctl is-active wg-quick@{interface}.service")
-        if state != "active":
-            return ["pkexec", "/usr/bin/wg-quick", "down", interface], "wg-quick", interface
-    elif last and last[0] in ("unit", "wg-quick"):
-        interface = last[1]
-        if last[0] == "wg-quick":
-            return ["pkexec", "/usr/bin/wg-quick", "up", interface], "wg-quick", interface
-    else:
-        _, output = run_cmd("systemctl list-unit-files --no-legend --no-pager 'wg-quick@*.service'")
-        interfaces = re.findall(r"^wg-quick@([a-zA-Z0-9_.+=-]{1,15})\.service\s+enabled\s", output, re.MULTILINE)
-        if len(interfaces) != 1:
-            return None
-        interface = interfaces[0]
-    return ["pkexec", "/usr/bin/systemctl", "stop" if active else "start",
-            f"wg-quick@{interface}.service"], "unit", interface
+        return ["pkexec", "/usr/bin/wg-quick", "down", interface], "wg-quick", interface
+    _, output = run_cmd("systemctl list-unit-files --no-legend --no-pager 'wg-quick@*.service'")
+    interfaces = re.findall(r"^wg-quick@([a-zA-Z0-9_.+=-]{1,15})\.service\s+enabled\s", output, re.MULTILINE)
+    if len(interfaces) != 1:
+        return None
+    interface = interfaces[0]
+    return ["pkexec", "/usr/bin/systemctl", "start", f"wg-quick@{interface}.service"], "unit", interface
 
 def check_updates():
     rc, out = run_cmd("checkupdates 2>/dev/null")

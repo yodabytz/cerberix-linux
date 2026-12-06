@@ -36,16 +36,25 @@ class ShieldTest(unittest.TestCase):
         self.assertEqual(scope["check_updates"](), ("warn", "Check failed"))
 
     def test_reconnect_same_systemd_tunnel(self):
+        external = "a0000001-0000-4000-8000-000000000001"
         def active(command):
             if command.startswith("ip "):
                 return 0, "2: named-wg: <UP>"
             if "is-active" in command:
                 return 0, "active"
+            if command.startswith("LC_ALL=C nmcli"):
+                return 0, f"{external}:wireguard:activated"
             return 0, ""
         command, provider, name = functions(active)["vpn_action"]()
         self.assertEqual(command[-2:], ["stop", "wg-quick@named-wg.service"])
-        reconnect = functions(lambda _: (0, ""))["vpn_action"]((provider, name))
+        def inactive(command):
+            return 0, "" if command.startswith("ip ") else f"{external}:wireguard"
+        reconnect = functions(inactive)["vpn_action"]((provider, name))
         self.assertEqual(reconnect[0][-2:], ["start", "wg-quick@named-wg.service"])
+
+    def test_multiple_active_wireguard_links_are_ambiguous(self):
+        scope = functions(lambda _: (0, "2: wg0: <UP>\n3: wg1: <UP>"))
+        self.assertIsNone(scope["vpn_action"]())
 
     def test_networkmanager_profiles_are_selected_by_uuid(self):
         profile = "a0000001-0000-4000-8000-000000000001"
