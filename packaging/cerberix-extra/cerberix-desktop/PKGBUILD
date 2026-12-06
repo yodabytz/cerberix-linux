@@ -1,7 +1,7 @@
 # Maintainer: yodabytz <hello@cerberix.org>
 pkgname=cerberix-desktop
 pkgver=1.0rc2
-pkgrel=3
+pkgrel=4
 pkgdesc="Cerberix Shield Control Room and XFCE window snapping guide"
 arch=('any')
 url="https://cerberix.org"

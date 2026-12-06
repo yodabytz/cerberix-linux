@@ -14,7 +14,7 @@ tree = ast.parse(SCRIPT.read_text())
 
 def functions(command, ufw_config="ENABLED=yes\n", probe=None):
     names = {"check_firewall", "check_vpn", "vpn_action", "check_updates", "check_audit", "check_ssh",
-             "check_connection", "scan_outcome", "interpret_scan_summary"}
+             "check_connection", "scan_outcome", "interpret_scan_summary", "shield_status"}
     code = ast.Module(body=[node for node in tree.body
                            if isinstance(node, ast.FunctionDef) and node.name in names], type_ignores=[])
     scope = {"run_cmd": Mock(side_effect=command), "run_probe": Mock(side_effect=probe),
@@ -69,6 +69,20 @@ class ShieldTest(unittest.TestCase):
         self.assertEqual(interpret("rootkit", {"possible_rootkits": 1, "suspect_files": 0})[0], "bad")
         self.assertEqual(interpret("rootkit", {"possible_rootkits": 0, "suspect_files": 0})[0], "good")
         self.assertIsNone(interpret("rootkit", {"possible_rootkits": 0}))
+
+    def test_completed_audit_advisories_do_not_turn_shield_amber(self):
+        status = functions(None)["shield_status"]
+        checks = [("Firewall", "good", "UFW active"),
+                  ("Lynis audit", "review", "Completed: 252 tests, 3 findings"),
+                  ("Rootkit scan", "good", "Completed: 0 possible rootkits, 0 files flagged")]
+        self.assertEqual(status(checks), ("good", "No active warnings. Audit findings: Lynis audit"))
+
+    def test_real_warnings_and_failures_still_set_shield_color(self):
+        status = functions(None)["shield_status"]
+        checks = [("Lynis audit", "review", "Completed"),
+                  ("Rootkit scan", "warn", "Files flagged")]
+        self.assertEqual(status(checks), ("warn", "Review: Rootkit scan"))
+        self.assertEqual(status([*checks, ("Firewall", "bad", "UFW disabled")])[0], "bad")
 
     def test_scan_summary_rejects_incomplete_logs_and_reports(self):
         scanner = runpy.run_path(str(SCRIPT.with_name("cerberix-scan-status")))

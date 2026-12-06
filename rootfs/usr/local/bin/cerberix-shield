@@ -28,6 +28,17 @@ SCAN_SUMMARIES = Path("/var/lib/cerberix-scan-results")
 STATUS_MARKERS = {"good": "\u2713", "review": "\u2713", "warn": "\u25b3", "bad": "!", "info": "\u00b7"}
 
 
+def shield_status(results):
+    alerts = [name for name, status, _ in results if status in ("warn", "bad")]
+    if alerts:
+        failed = any(status == "bad" for _, status, _ in results)
+        return ("bad" if failed else "warn", f"Review: {', '.join(alerts[:4])}")
+    advisories = [name for name, status, _ in results if status == "review"]
+    if advisories:
+        return "good", f"No active warnings. Audit findings: {', '.join(advisories)}"
+    return "good", "No warnings from available checks"
+
+
 def run_cmd(cmd):
     try:
         r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=15)
@@ -394,7 +405,6 @@ class CerberixShield:
     def __init__(self, application=None, tray=True):
         self.application = application
         self.results = [(name, "warn", "Not checked yet") for name, _ in CHECKS]
-        self.overall = "warn"
         self.window = None
         self.detail_widgets = {}
         self._scanning = False
@@ -562,12 +572,9 @@ class CerberixShield:
             item.property_set("label", f"{icon} {name}: {detail}")
 
     def _sni_get_prop(self, conn, sender, obj_path, iface, prop, *args):
-        icon_name = {"good": "shield-green", "warn": "shield-yellow", "bad": "shield-red"}[self.overall]
-        review = [name for name, status, _ in self.results if status in ("warn", "review", "bad")]
-        if self.overall == "good":
-            label = "No issues reported by completed checks"
-        else:
-            label = f"Review: {', '.join(review[:4])}" if review else "Checking status"
+        state, label = (shield_status(self.results) if self._scan_time is not None
+                        else ("warn", "Checking status"))
+        icon_name = {"good": "shield-green", "warn": "shield-yellow", "bad": "shield-red"}[state]
         props = {
             "Category": GLib.Variant("s", "ApplicationStatus"),
             "Id": GLib.Variant("s", "cerberix-shield"),
@@ -607,8 +614,6 @@ class CerberixShield:
 
     def _update_after_scan(self, results):
         self.results = results
-        states = {status for _, status, _ in results}
-        self.overall = "bad" if "bad" in states else "warn" if states & {"warn", "review"} else "good"
         self._scanning = False
         self._scan_time = time.strftime("%H:%M:%S")
         # Update menu labels
@@ -744,6 +749,8 @@ class CerberixShield:
 
     def _security_display(self, name, status, detail):
         if name == self._security_running:
+            if status in ("bad", "warn"):
+                return status, f"Scan in progress; previous result: {detail}"
             return "info", "Waiting for authorization or scanning..."
         if status == "info" and name in self._security_results:
             return status, self._security_results[name]
