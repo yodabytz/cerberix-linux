@@ -211,6 +211,8 @@ QList<KrelltopMonitor::ProcessRow> KrelltopMonitor::readProcesses(QString *error
                        QStringLiteral("pid=,pcpu=,pmem=,rss=,comm=,args="),
                        QStringLiteral("--sort=-pcpu")});
     proc.setProcessChannelMode(QProcess::MergedChannels);
+    qint64 samplerPid = 0;
+    QObject::connect(&proc, &QProcess::started, &proc, [&] { samplerPid = proc.processId(); });
     proc.start();
     if (!proc.waitForFinished(2000)) {
         proc.kill();
@@ -240,7 +242,7 @@ QList<KrelltopMonitor::ProcessRow> KrelltopMonitor::readProcesses(QString *error
         row.rssKiB = m.captured(4).toLongLong();
         row.name = m.captured(5).trimmed();
         row.command = m.captured(6).trimmed();
-        if (row.pid <= 0 || row.name.isEmpty())
+        if (row.pid <= 0 || row.pid == samplerPid || row.name.isEmpty())
             continue;
         rows << row;
     }

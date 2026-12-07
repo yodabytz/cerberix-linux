@@ -11,6 +11,7 @@ mkdir -p "$dest"
 dest=$(cd "$dest" && pwd)
 export CMAKE_BUILD_PARALLEL_LEVEL=${CMAKE_BUILD_PARALLEL_LEVEL:-4}
 export RUSTUP_TOOLCHAIN=stable
+export CERBERIX_PACKAGE_FORMAT="$format"
 
 if (($# == 0)); then
     set -- badgerclaw fuzzytail modsentry netscope snitch swapwatch
@@ -22,7 +23,7 @@ fi
 build_one() (
     requested=$1
     case "$requested" in
-        badgerclaw|fuzzytail|modsentry|netscope|snitch|swapwatch|krellix-krell*) ;;
+        badgerclaw|fuzzytail|modsentry|netscope|snitch|swapwatch|krellix-server|krellix-krell*) ;;
         *) printf 'Not a portable extra: %s\n' "$requested" >&2; exit 1 ;;
     esac
     recipe="$root/cerberix-extra/$requested"
@@ -85,7 +86,7 @@ build_one() (
 
     local is_plugin=false depends='' optional='' conffile plugin_elf=''
     case "$pkgname" in
-        krellix-*)
+        krellix-krell*)
             is_plugin=true
             plugin_elf="$pkgdir/usr/lib/krellix/plugins/lib${pkgname#krellix-}.so"
             cmake -P "$root/remove-native-rpath.cmake" "$plugin_elf"
@@ -98,6 +99,10 @@ build_one() (
             deb_arch=amd64
             elf="$plugin_elf"
             depends='krellix (>= 0.1.2-30)'
+        elif [[ "$pkgname" == krellix-server ]]; then
+            deb_arch=amd64
+            elf="$pkgdir/usr/bin/krellixd"
+            depends='python3, procps'
         elif [[ "$pkgname" == fuzzytail ]]; then
             deb_arch=amd64
             elf="$pkgdir/usr/bin/ft"
@@ -153,6 +158,7 @@ build_one() (
             krellix-krelltop) depends='krellix >= 0.1.2-30, procps-ng' ;;
             krellix-krellmail) depends='krellix >= 0.1.2-36, xdg-utils, glib2' ;;
             krellix-krellweather) depends='krellix >= 0.1.2-35' ;;
+            krellix-server) depends='qt6-qtbase, python3, procps-ng' ;;
             krellix-*) depends='krellix >= 0.1.2-30' ;;
         esac
         case "$pkgname" in

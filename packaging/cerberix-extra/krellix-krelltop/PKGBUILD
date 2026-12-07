@@ -1,7 +1,7 @@
 # Maintainer: yodabytz <hello@cerberix.org>
 pkgname=krellix-krelltop
 pkgver=0.1.2
-pkgrel=3
+pkgrel=4
 arch=('x86_64' 'aarch64')
 url='https://github.com/yodabytz/krellix'
 license=('GPL-3.0-or-later')
@@ -15,7 +15,7 @@ source=("krellix-$pkgver.tar.gz"
         "KrelltopPlugin.h")
 sha256sums=('8d6027d8d6e71ac6c92efd353627879fc2a7aa273e3b07d0ba299b6d41eebe3b'
             '7c3eb2fa41694b0d0403b65c176cd6e6c1084b91c43d21913a0e98874c727239'
-            '92f3630d077b0be09040a6f99a805cfdcdc578667abd9aa586ce018372a403ae'
+            '3fe09b25202a1b655dbc749cf2c186c04708b6617568c302f400460109cf44e1'
             '89bb0c12dc85fd49af52c1e0068ab277a8327c71e94d89e5098de89d9b1d0700')
 
 prepare() {

@@ -1,0 +1,52 @@
+# Maintainer: yodabytz <hello@cerberix.org>
+pkgname=krellix-server
+pkgver=0.1.2
+pkgrel=30
+arch=('x86_64' 'aarch64')
+url='https://github.com/yodabytz/krellix'
+license=('GPL-3.0-or-later')
+pkgdesc='Krellix remote monitoring daemon'
+depends=('qt6-base' 'python' 'procps-ng')
+makedepends=('cmake' 'ninja' 'qt6-tools')
+optdepends=('docker: friendly Docker bridge name resolution')
+options=('!debug')
+backup=('etc/krellixd/krellixd.conf')
+_commit=c8ef29b2d383d2b168abac57bfea80e792736b5c
+source=("krellix-$_commit.tar.gz::https://codeload.github.com/yodabytz/krellix/tar.gz/$_commit"
+        'exclude-top-sampler.patch')
+sha256sums=('760f533ae5409d1da88670f1c5bf8121a3bcae2d78c6f9013433ac94c6672906'
+            '1b4d8838a157a983fd6b7f1b3081ea3a6702bb9e2bfb24bd927346a8e951b994')
+
+prepare() {
+    cd "krellix-$_commit"
+    patch --fuzz=0 -Np1 -i "$srcdir/exclude-top-sampler.patch"
+}
+
+build() {
+    cd "krellix-$_commit"
+    cmake -GNinja -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_SKIP_RPATH=ON -DBUILD_TESTING=OFF
+    cmake --build build --target krellixd
+}
+
+package() {
+    cd "krellix-$_commit"
+    install -Dm755 build/bin/krellixd "$pkgdir/usr/bin/krellixd"
+    install -Dm755 packaging/docker-snapshot.py "$pkgdir/usr/lib/krellix/docker-snapshot.py"
+    local file
+    for file in krellixd-docker-snapshot.service krellixd-docker-snapshot.timer krellixd.service.d/zz-security.conf; do
+        install -Dm644 "packaging/systemd/$file" "$pkgdir/usr/lib/systemd/system/$file"
+    done
+    if [[ "${CERBERIX_PACKAGE_FORMAT:-arch}" != deb ]]; then
+        install -Dm644 packaging/systemd/krellixd.service "$pkgdir/usr/lib/systemd/system/krellixd.service"
+        install -dm755 "$pkgdir/etc/krellixd"
+        printf '[server]\nlisten=127.0.0.1\nport=19150\nupdate_hz=1\nmax_clients=4\nio_timeout=300\n\n[security]\nallow_hosts=\n' \
+            > "$pkgdir/etc/krellixd/krellixd.conf"
+    fi
+    if [[ "${CERBERIX_PACKAGE_FORMAT:-arch}" == arch ]]; then
+        for file in bare-metal-hardening.conf docker-aliases.conf; do
+            install -Dm644 "packaging/systemd/krellixd.service.d/$file" "$pkgdir/usr/share/doc/$pkgname/krellixd.service.d/$file"
+        done
+    fi
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
