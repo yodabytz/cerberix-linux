@@ -108,14 +108,48 @@ class StartupDefaults(unittest.TestCase):
     def test_rc2_uses_pacman_managed_desktop_paths(self):
         build = (ROOT / "distro/build-iso.sh").read_text()
         installer = build.split("<< 'INSTEOF'\n", 1)[1].split("\nINSTEOF", 1)[0]
-        self.assertIn("pacman-key --verify desktop.pkg.tar.zst.sig desktop.pkg.tar.zst", installer)
-        self.assertIn("pacman -U --noconfirm ./startup-defaults.pkg.tar.zst ./desktop.pkg.tar.zst", installer)
         self.assertIn("*/cerberix-shield|*/cerberix-firstboot|*/cerberix-window-snapping|*/cerberix-firewall|*/cerberix-scan-status) continue", installer)
         self.assertIn("/mnt/etc/skel/.config/autostart/cerberix-{firstboot,shield}.desktop", installer)
         package = (ROOT / "packaging/cerberix-extra/cerberix-desktop/PKGBUILD").read_text()
         self.assertIn('$pkgdir/usr/bin/$name', package)
         self.assertNotIn('$pkgdir/usr/local/bin', package)
         self.assertNotIn('install=', package)
+    def test_installer_verifies_bundled_packages_before_install(self):
+        build = (ROOT / "distro/build-iso.sh").read_text()
+        block = build.split("<<'PKGEOF'\n", 1)[1].split("\nPKGEOF", 1)[0]
+        self.assertTrue(block.startswith("cd /var/lib/cerberix/install\n"))
+        mocks = '''
+pacman-key() {
+    if [[ "$1" != --verify ]]; then return 0; fi
+    printf 'verify %s %s\\n' "$2" "$3"
+    [[ "$3" != "$FAIL_PACKAGE" ]]
+}
+pacman() { printf 'install %s\\n' "$*"; }
+grep() { return 0; }
+'''
+        script = mocks + block.split("\n", 1)[1]
+        scout = "./scout.pkg.tar.zst"
+        defaults = "./startup-defaults.pkg.tar.zst"
+        desktop = "./desktop.pkg.tar.zst"
+        for packages in ([scout], [scout, defaults, desktop]):
+            with self.subTest(packages=packages), tempfile.TemporaryDirectory() as tmp:
+                for package in packages:
+                    (pathlib.Path(tmp) / package).touch()
+                result = subprocess.run(
+                    ["bash", "-e"], input=script, cwd=tmp, text=True, capture_output=True,
+                    env={**os.environ, "FAIL_PACKAGE": ""},
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.splitlines(), [
+                    *(f"verify {p}.sig {p}" for p in packages),
+                    "install -U --noconfirm " + " ".join(packages),
+                ])
+                result = subprocess.run(
+                    ["bash", "-e"], input=script, cwd=tmp, text=True, capture_output=True,
+                    env={**os.environ, "FAIL_PACKAGE": packages[-1]},
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("install ", result.stdout)
     def test_firewall_actions_preserve_policy_and_verify_result(self):
         program = ROOT / "rootfs/usr/local/bin/cerberix-firewall"
         script = program.read_text()

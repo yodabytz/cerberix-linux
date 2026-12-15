@@ -100,5 +100,12 @@ startup-defaults package as CERBERIX_STARTUP_PACKAGE. Build with
 CERBERIX_VERSION=1.0-rc2 and a new CERBERIX_OUTPUT_DIR. Use the detached
 signatures and checksums to verify the public ISO and packages.
 
+For future ISO builds from this branch, also set `CERBERIX_SCOUT_PACKAGE`
+to the current `scout` x86_64 package from the signed
+[`cerberix-extra` repository](https://repo.cerberix.org/x86_64/), with its
+matching `.sig` alongside it. The installer verifies the bundled package
+and installs it by default. After a clean install, check `pacman -Q scout`
+and open **Scout** from the XFCE menu. The original RC2 download is unchanged.
+
 Keep the physical USB install and hardware compatibility validation as
 separate gates for stable 1.0.

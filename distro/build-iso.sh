@@ -227,25 +227,26 @@ mapfile -t PKGS < <(grep -vE '^[[:space:]]*(#|$)' /etc/cerberix/packages.x86_64)
 pacstrap -K /mnt "${PKGS[@]}"
 
 ASSETS=/usr/share/cerberix/install
-if [[ -f "$ASSETS/startup-defaults.pkg.tar.zst" ]]; then
-    install -d /mnt/var/lib/cerberix/install
-    install -m644 "$ASSETS/"* /mnt/var/lib/cerberix/install/
-    arch-chroot /mnt bash -e <<'PKGEOF'
+install -d /mnt/var/lib/cerberix/install
+install -m644 "$ASSETS/"* /mnt/var/lib/cerberix/install/
+arch-chroot /mnt bash -e <<'PKGEOF'
 cd /var/lib/cerberix/install
 pacman-key --add gpg.asc
 pacman-key --lsign-key 49840314FFF3DFE2D6E75439577040DEDD8E521E
-pacman-key --verify startup-defaults.pkg.tar.zst.sig startup-defaults.pkg.tar.zst
-if [[ -f desktop.pkg.tar.zst ]]; then
-    pacman-key --verify desktop.pkg.tar.zst.sig desktop.pkg.tar.zst
-    pacman -U --noconfirm ./startup-defaults.pkg.tar.zst ./desktop.pkg.tar.zst
-else
-    pacman -U --noconfirm ./startup-defaults.pkg.tar.zst
-fi
+packages=(./scout.pkg.tar.zst)
+for package in ./startup-defaults.pkg.tar.zst ./desktop.pkg.tar.zst; do
+    if [[ -f "$package" ]]; then
+        packages+=("$package")
+    fi
+done
+for package in "${packages[@]}"; do
+    pacman-key --verify "$package.sig" "$package"
+done
+pacman -U --noconfirm "${packages[@]}"
 if ! grep -qx '\[cerberix-extra\]' /etc/pacman.conf; then
     printf '\n[cerberix-extra]\nSigLevel = Required DatabaseOptional\nServer = https://repo.cerberix.org/$arch/\n' >> /etc/pacman.conf
 fi
 PKGEOF
-fi
 
 msg "Installing Cerberix customizations..."
 for tool in /usr/local/bin/cerberix-*; do

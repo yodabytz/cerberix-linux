@@ -36,17 +36,31 @@ fi
 bash "${DISTRO_DIR}/check-image-state.sh" "${PROJECT_ROOT}/rootfs"
 
 echo "[0/3] Staging rootfs into build context..."
+: "${CERBERIX_SCOUT_PACKAGE:?Set CERBERIX_SCOUT_PACKAGE to the signed Scout package from cerberix-extra}"
 context=$(mktemp -d)
 trap 'rm -rf -- "$context"' EXIT
 cp -a "${DISTRO_DIR}/." "$context/"
 cp -a "${PROJECT_ROOT}/rootfs" "$context/rootfs"
+
+scout="$CERBERIX_SCOUT_PACKAGE"
+install -Dm644 "$PROJECT_ROOT/site/gpg.asc" "$context/install-assets/gpg.asc"
+gpg --batch --dearmor --output "$context/cerberix-release.gpg" "$context/install-assets/gpg.asc"
+gpgv --keyring "$context/cerberix-release.gpg" "$scout.sig" "$scout"
+rm "$context/cerberix-release.gpg"
+scout_metadata=$(tar -xOf "$scout" .PKGINFO)
+if ! grep -qx 'pkgname = scout' <<<"$scout_metadata" || ! grep -qx 'arch = x86_64' <<<"$scout_metadata"; then
+    printf 'Expected a signed Scout x86_64 package: %s\n' "$scout" >&2
+    exit 1
+fi
+install -Dm644 "$scout" "$context/install-assets/scout.pkg.tar.zst"
+install -Dm644 "$scout.sig" "$context/install-assets/scout.pkg.tar.zst.sig"
+
 if [[ -n "${CERBERIX_STARTUP_PACKAGE:-}" ]]; then
     package="$CERBERIX_STARTUP_PACKAGE"
     [[ "$VERSION" != *-rc* || -f "$package.sig" ]]
     gpg --batch --verify "$package.sig" "$package"
     install -Dm644 "$package" "$context/install-assets/startup-defaults.pkg.tar.zst"
     install -Dm644 "$package.sig" "$context/install-assets/startup-defaults.pkg.tar.zst.sig"
-    install -Dm644 "$PROJECT_ROOT/site/gpg.asc" "$context/install-assets/gpg.asc"
 elif [[ "$VERSION" == *-rc* ]]; then
     printf 'Set CERBERIX_STARTUP_PACKAGE to the signed startup-defaults package for the RC.\n' >&2
     exit 1

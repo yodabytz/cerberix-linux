@@ -59,6 +59,10 @@ firefox
 # Mail
 thunderbird
 
+# Runtime dependencies for the signed Scout newsreader bundled with the installer
+qt6-base
+sqlite
+
 # Fonts
 ttf-jetbrains-mono-nerd
 noto-fonts
