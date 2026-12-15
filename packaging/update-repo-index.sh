@@ -126,5 +126,7 @@ $(package_rows)
 </html>
 EOF
 
+python3 "$ROOT/site/tools/apply-share-image.py" "$TMP" \
+    --page-url 'https://cerberix.org/repo/cerberix-extra/x86_64/'
 mv "$TMP" "$INDEX"
 echo "Updated $INDEX"

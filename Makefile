@@ -116,12 +116,15 @@ site:
 
 publish: site
 	@echo "[1/1] Deploying to /var/www/cerberix.org/"
-	sudo rsync -a --delete \
-		--exclude='download/' \
-		--exclude='posts/' \
-		--exclude='repo/' \
-		--exclude='tools/' \
-		site/ /var/www/cerberix.org/
+	@set -eu; \
+		stage=$$(mktemp -d); \
+		trap 'rm -rf "$$stage"' EXIT; \
+		rsync -a --exclude='download/' --exclude='posts/' --exclude='repo/' --exclude='tools/' site/ "$$stage/"; \
+		python3 site/tools/apply-share-image.py "$$stage"; \
+		sudo rsync -a "$$stage/opengraph-image.png" /var/www/cerberix.org/; \
+		sudo rsync -a --delete \
+			--exclude='download/' --exclude='posts/' --exclude='repo/' --exclude='tools/' \
+			"$$stage/" /var/www/cerberix.org/
 	sudo chown -R www-data:www-data /var/www/cerberix.org
 	@echo "Published. Check: https://cerberix.org/"
 
