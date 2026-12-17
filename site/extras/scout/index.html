@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scout 0.1.5 — Usenet Newsreader for Windows, Mac and Linux</title>
+  <meta name="description" content="Download Scout 0.1.5 for Windows, macOS Intel and Linux. A threaded Usenet newsreader with offline reading, multilingual UI and subscription autocomplete." />
+  <link rel="canonical" href="https://cerberix.org/extras/scout/" />
+  <meta property="og:title" content="Scout 0.1.5 — Usenet Newsreader" />
+  <meta property="og:description" content="Smoother reading, wider compose fields, subscription autocomplete, and English, Italian, Spanish and German interfaces." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cerberix.org/extras/scout/" />
+  <meta name="theme-color" content="#222436" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css?v=20261215-scout" />
+  <link rel="stylesheet" href="/extras/scout/scout.css?v=0.1.5" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="nav">
+    <a class="brand" href="/"><span class="brand-name">Cerberix</span></a>
+    <nav class="nav-links">
+      <a href="/#features">Features</a>
+      <a href="/#screenshots">Screenshots</a>
+      <a href="/extras/">Extras</a>
+      <a href="/blog/">Blog</a>
+      <a href="#downloads">Downloads</a>
+      <a class="nav-cta" href="#downloads">Get Scout</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="crumbs"><a href="/">Home</a> / <a href="/extras/">Extras</a> / Scout</div>
+      <div class="eyebrow">Scout 0.1.5 &middot; Windows, macOS Intel and Linux</div>
+      <h1>Scout</h1>
+      <p>
+        A full-featured desktop Usenet newsreader inspired by Forté Agent and Pan.
+        Scout keeps reading fast and quiet while giving you real thread trees,
+        cached offline articles, follow-ups, MIME attachments, X-Face, scoring,
+        and persistent download tasks.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#downloads">Download Scout</a>
+        <a class="btn btn-ghost" href="#whats-new">What’s new in 0.1.5</a>
+        <a class="btn btn-ghost" href="mailto:bugs@cerberix.org?subject=Scout%20bug%20report">Report a bug</a>
+      </div>
+      <div class="tag-list">
+        <span class="tag">Qt 6 Widgets</span>
+        <span class="tag">C++20</span>
+        <span class="tag">NNTP over TLS</span>
+        <span class="tag">offline cache</span>
+        <span class="tag">threaded reading</span>
+        <span class="tag">MIME &amp; yEnc</span>
+        <span class="tag">macOS Intel</span>
+        <span class="tag">Windows / Linux builds</span>
+      </div>
+    </section>
+
+    <section id="whats-new" class="features" style="padding-top: 0;">
+      <div class="section-head">
+        <h2>What’s new in 0.1.5</h2>
+        <p>Less interruption while reading, more room while writing.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card"><h3>Wider compose fields</h3><p>Newsgroup and Subject fields fill the available width. Type a group prefix to see up to five matches from your subscriptions on the current server. Comma-separated crossposts keep the other destinations intact.</p></article>
+        <article class="feature-card"><h3>Smoother article checks</h3><p>Read cached articles while Scout checks for new headers. Group rows stay visible during refresh. First visits load the latest 300 headers; later checks fetch newer headers. Choose “Load older articles…” when you want more history.</p></article>
+        <article class="feature-card"><h3>Your language, your profile</h3><p>Use Scout in English, Italian, Spanish or German. Wider Settings forms include a profile selector so you can edit another saved profile without changing your connection. Signatures support multiple lines.</p></article>
+      </div>
+      <p class="repo-note">Connect goes straight to your saved server. Group search and subscription filtering have clearer spacing and theme-aware borders, including classic gray panels for Dial-Up 95. <a href="https://github.com/yodabytz/Scout/blob/v0.1.5/RELEASE-NOTES.md">Read the full release notes</a>.</p>
+    </section>
+
+    <section id="downloads" style="padding-top: 0;">
+      <div class="section-head">
+        <h2>Downloads</h2>
+        <p>All downloads below are Scout 0.1.5, including the wider compose fields and subscription-only newsgroup autocomplete.</p>
+      </div>
+      <div class="mini-grid">
+        <article class="mini-card">
+          <h3>Windows x64 <small>v0.1.5</small></h3>
+          <p>Windows x64 installer and ZIP with Qt, SQLite and runtime libraries included. Built and tested on Windows 11; Windows 10 version 1809 or later is also supported by the bundled Qt runtime.</p>
+          <a class="card-link primary-download" download href="/extras/scout/downloads/Scout-0.1.5-Setup.exe?v=0.1.5">Download Windows installer</a>
+          <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.5-windows-x64.zip?v=0.1.5">Download Windows ZIP</a>
+          <p><small>The installer preserves your settings. The ZIP uses your normal Windows user profile for data; a portable-data mode is not included yet.</small></p>
+        </article>
+        <article class="mini-card">
+          <h3>macOS Intel <small>v0.1.5</small></h3>
+          <p>Self-contained Intel bundle for macOS 12 Monterey and later. The archive contains <code>scout.app</code> and its Qt runtime.</p>
+          <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.5-macos-intel.zip?v=0.1.5">Download Intel app</a>
+          <p><small>After downloading, open the archive and move <code>scout.app</code> to Applications. This build is not notarized.</small></p>
+        </article>
+        <article class="mini-card">
+          <h3>Ubuntu / Lubuntu Linux <small>v0.1.5</small></h3>
+          <p>Native amd64 DEB built and install-tested on Ubuntu 24.04. Qt runtime dependencies are installed by apt. Compatible Ubuntu flavors can use the same package.</p>
+          <a class="card-link" download href="/extras/scout/downloads/scout_0.1.5_amd64.deb?v=0.1.5">Download Linux .deb</a>
+          <p><small>Install with <code>sudo apt install ./scout_0.1.5_amd64.deb</code>. Other distributions and older releases may need a source build against their own Qt libraries.</small></p>
+        </article>
+        <article class="mini-card">
+          <h3>Arch Linux <small>v0.1.5</small></h3>
+          <p>Signed x86_64 package built and tested on current Arch Linux. Available through cerberix-extra and as a direct download; pacman installs its Qt 6 and SQLite dependencies.</p>
+          <a class="card-link" download href="/extras/scout/downloads/scout-0.1.5-1-x86_64.pkg.tar.zst?v=0.1.5">Download pacman package</a>
+          <a class="card-link" download="PKGBUILD" href="/extras/scout/downloads/Scout-0.1.5-PKGBUILD">Download PKGBUILD</a>
+          <p><small>With <a href="/extras/#repo-setup">cerberix-extra configured</a>, run <code>sudo pacman -Syu scout</code>. For the direct download, use <code>sudo pacman -U scout-0.1.5-1-x86_64.pkg.tar.zst</code>.</small></p>
+        </article>
+        <article class="mini-card">
+          <h3>Source code <small>v0.1.5</small></h3>
+          <p>Scout 0.1.5 source archive, excluding local credentials, build outputs, and private release backups.</p>
+          <div class="card-actions">
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.5-source.tar.gz?v=0.1.5">Download source tar.gz</a>
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.5.sha256?v=0.1.5">SHA-256 checksums</a>
+            <a class="card-link" href="https://github.com/yodabytz/Scout">View Scout on GitHub</a>
+          </div>
+        </article>
+        <article class="mini-card">
+          <h3>macOS Apple silicon <small>v0.1.5 source / binary pending</small></h3>
+          <p>The ARM64 CMake preset and shared source are included, but a native Silicon bundle is not published until it has been built and verified on an Apple silicon host.</p>
+          <span class="card-link" aria-disabled="true">Native build pending verification</span>
+        </article>
+        <article class="mini-card">
+          <h3>macOS Catalina Intel <small>v0.1.5 source / binary pending</small></h3>
+          <p>The Catalina x86_64 preset is included in the source. A Catalina binary requires a Qt 6.5.x toolchain and native Catalina verification, so no unverified binary is offered.</p>
+          <span class="card-link" aria-disabled="true">Build pending verification</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="build" style="padding-top: 0;">
+      <div class="section-head">
+        <h2>Build Scout</h2>
+        <p>Qt 6, CMake, and a C++20 compiler are required. The checked-in presets cover Linux and macOS; Windows uses the same CMake project with MSVC or MinGW.</p>
+      </div>
+      <div class="repo-card">
+        <div class="repo-code">
+<pre><code>tar -xzf Scout-0.1.5-source.tar.gz
+cd Scout-0.1.5
+cmake --preset linux-debug
+cmake --build --preset linux-debug -j2
+ctest --preset linux-debug --output-on-failure</code></pre>
+<pre><code># macOS with Qt 6 available to CMake
+cmake --preset mac-debug
+cmake --build --preset mac-debug -j2
+ctest --preset mac-debug --output-on-failure</code></pre>
+        </div>
+        <p class="repo-note">Read <code>README.md</code> for NNTP setup, theme creation, demo fixtures, database locations, and platform notes. Do not use test credentials against public groups.</p>
+      </div>
+    </section>
+
+    <section class="features" style="padding-top: 0;">
+      <div class="section-head">
+        <h2>Themes</h2>
+        <p>Install named JSON themes with intentional light and dark palettes, including pane surfaces, alternating article rows, headers, chrome, and borders.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card"><h3>Dial-Up 95</h3><p>The complete classic desktop theme: silver and navy light mode, slate dark mode, fixed artwork, pane surfaces, headers, borders, separator artwork, and matching toolbar icons.</p><a class="card-link" download href="/extras/scout/downloads/Dial-Up-95.scout-theme.zip?v=20261216-1">Download Dial-Up 95 theme</a><p><small>Install it with <b>View → Customize Theme → Install Theme…</b>; Scout imports the ZIP and its light/dark artwork together.</small></p></article>
+        <article class="feature-card"><h3>Ember</h3><p>Burnt charcoal surfaces with warm orange headers and quote colors.</p><a class="card-link" download href="/extras/scout/downloads/Ember.scout-theme.json">Download Ember theme</a></article>
+        <article class="feature-card"><h3>Tokyo Night Moon</h3><p>Classic deep blue-gray dark mode plus a readable pale blue-gray light mode.</p><a class="card-link" download href="/extras/scout/downloads/Tokyo-Night-Moon.scout-theme.json">Download Tokyo Night Moon theme</a></article>
+        <article class="feature-card"><h3>Verdant Paper</h3><p>Paper-white reading surfaces, subtle green striping, dark green-gray text, and a coordinated dark mode.</p><a class="card-link" download href="/extras/scout/downloads/Verdant-Paper.scout-theme.json">Download Verdant Paper theme</a></article>
+      </div>
+      <p class="repo-note">In Scout, choose <b>View → Customize Theme → Install Theme…</b>. Create a named theme, type hexadecimal colors such as <code>#30241e</code>, and export the JSON file to share it.</p>
+    </section>
+
+    <section class="features" style="padding-top: 0;">
+      <div class="section-head">
+        <h2>What is in Scout</h2>
+        <p>A reader designed around the workflow Agent users already understand.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card"><div class="feature-icon icon-desktop">Read</div><h3>Threaded reading</h3><p>Hierarchical parent/child trees, unread counts, watch and ignore, keyboard navigation, saved state, and quiet three-pane reading.</p></article>
+        <article class="feature-card"><div class="feature-icon icon-tools">Compose</div><h3>Posting and follow-ups</h3><p>Saved posting profiles, multiline signatures, subscription autocomplete for crossposting, quote templates, custom outgoing headers, source preview, and recoverable drafts.</p></article>
+        <article class="feature-card"><div class="feature-icon icon-guard">Transfer</div><h3>Attachments and tasks</h3><p>MIME, yEnc, queued bodies, multipart assembly, integrity checks, progress reporting, and offline caching.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="foot-row">
+      <div class="foot-brand"><span>Cerberix Linux</span></div>
+      <div class="foot-links">
+        <a href="/extras/">Extras</a>
+        <a href="/blog/">Blog</a>
+        <a href="/release-notes/">Release notes</a>
+        <a href="https://github.com/yodabytz/Scout">Scout source</a>
+        <a href="mailto:hello@cerberix.org">Contact</a>
+      </div>
+    </div>
+    <div class="foot-sub">© 2026 Cerberix &middot; Scout is built with Qt and C++20</div>
+  </footer>
+</body>
+</html>

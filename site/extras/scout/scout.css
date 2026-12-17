@@ -1,0 +1,17 @@
+/* Download controls scoped to the Scout release page. */
+#downloads .mini-card a.card-link {
+  display: inline-flex;
+  align-items: center;
+  margin: .4rem .5rem .4rem 0;
+  padding: .6rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--blue);
+  font-size: .9rem;
+  text-decoration: none;
+}
+#downloads .mini-card a.card-link:hover { background: var(--bg-hover); }
+#downloads .mini-card a.card-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+#downloads .mini-card a.primary-download { background: var(--blue); color: var(--bg-darker); font-weight: 600; }
+#downloads .mini-card a.primary-download:hover { filter: brightness(1.08); }
+#downloads .card-actions { display: flex; flex-wrap: wrap; }

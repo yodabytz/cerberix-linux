@@ -1,0 +1,48 @@
+{
+  "scoutThemeVersion": 1,
+  "name": "Agent 95",
+  "fontFamily": "MS Sans Serif",
+  "quoteFontFamily": "Courier New",
+  "fontSize": 12,
+  "quoteFontSize": 12,
+  "modes": {
+    "light": {
+      "bodyText": "#000000",
+      "bodyBackground": "#ffffff",
+      "alternateBackground": "#f0f0f0",
+      "headerText": "#000080",
+      "headerLabel": "#000080",
+      "headerValue": "#000000",
+      "headerEmail": "#008000",
+      "quote1": "#000080",
+      "quote2": "#008000",
+      "quote3": "#800000",
+      "quote4": "#800080",
+      "border": "#808080",
+      "selectionText": "#ffffff",
+      "chromeBackground": "#d6d6d6",
+      "chromeText": "#000000",
+      "chromeAccent": "#b8c0c8",
+      "chromeBorder": "#808080"
+    },
+    "dark": {
+      "bodyText": "#e6e6e6",
+      "bodyBackground": "#202020",
+      "alternateBackground": "#292929",
+      "headerText": "#7fbfff",
+      "headerLabel": "#7fbfff",
+      "headerValue": "#e6e6e6",
+      "headerEmail": "#7fd38a",
+      "quote1": "#7fbfff",
+      "quote2": "#7fd38a",
+      "quote3": "#ff9b8e",
+      "quote4": "#d5a6ff",
+      "border": "#707070",
+      "selectionText": "#ffffff",
+      "chromeBackground": "#242424",
+      "chromeText": "#e6e6e6",
+      "chromeAccent": "#3a3a3a",
+      "chromeBorder": "#707070"
+    }
+  }
+}

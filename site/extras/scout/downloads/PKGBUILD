@@ -1,0 +1,40 @@
+# Maintainer: yodabytz <hello@cerberix.org>
+pkgname=scout
+pkgver=0.1.5
+pkgrel=1
+pkgdesc='Cross-platform graphical Usenet newsreader'
+arch=('x86_64')
+url='https://cerberix.org/extras/scout/'
+license=('custom')
+depends=('qt6-base' 'sqlite')
+makedepends=('cmake' 'ninja')
+checkdepends=('ttf-dejavu')
+options=('!debug')
+source=("scout-${pkgver}.tar.gz::https://github.com/yodabytz/Scout/archive/refs/tags/v${pkgver}.tar.gz"
+        "https://cerberix.org/extras/scout/downloads/scout-0.1.5-test-readiness.patch")
+sha256sums=('5b3c89c065afbe46839b7fb6f33d4eee9cb1c1c5ad5c9c466ba92a3668860211'
+            '0cef0da32015efd956ed2397814f3fb253c1f6434980b04282ad3245d85dbc4e')
+
+# Tests must wait for the NNTP greeting, not only the TCP socket.
+# No installed application code is changed by this patch.
+prepare() {
+    patch -d "${srcdir}/Scout-${pkgver}" -p1 < "${srcdir}/scout-0.1.5-test-readiness.patch"
+}
+
+build() {
+    cmake -S "${srcdir}/Scout-${pkgver}" -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBEXECDIR=lib
+    cmake --build build
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${pkgdir}" cmake --install build
+    install -Dm644 "${srcdir}/Scout-${pkgver}/README.md" \
+        "${pkgdir}/usr/share/licenses/${pkgname}/README.md"
+}

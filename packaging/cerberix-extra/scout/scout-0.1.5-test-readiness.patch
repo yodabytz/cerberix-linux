@@ -1,0 +1,13 @@
+--- a/tests/test_refresh.cpp
++++ b/tests/test_refresh.cpp
+@@ -277,8 +277,9 @@
+                 }
+             });
+         });
++        QSignalSpy serverReady(window.m_client, &NntpClient::connected);
+         window.m_client->connectToServer("127.0.0.1", server.serverPort(), {}, {}, false);
+-        QTRY_VERIFY(window.m_client->isConnected());
++        QTRY_COMPARE(serverReady.count(), 1);
+         window.selectGroup(window.m_groups->topLevelItem(0), 0);
+         QTRY_COMPARE(window.m_currentHeaders.size(), 300);
+         QCOMPARE(requests, QStringList{"XOVER 701-1000"});

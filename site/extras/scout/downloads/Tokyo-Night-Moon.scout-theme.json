@@ -1,0 +1,62 @@
+{
+  "scoutThemeVersion": 1,
+  "name": "Tokyo Night Moon",
+  "fontFamily": "SF Pro Text",
+  "quoteFontFamily": "Menlo",
+  "fontSize": 13,
+  "quoteFontSize": 12,
+  "modes": {
+    "dark": {
+      "bodyText": "#c8d3f5",
+      "bodyBackground": "#222436",
+      "alternateBackground": "#1b1d2b",
+      "headerText": "#82aaff",
+      "headerLabel": "#828bb8",
+      "headerValue": "#c8d3f5",
+      "headerEmail": "#86e1fc",
+      "quote1": "#82aaff",
+      "quote2": "#c3e88d",
+      "quote3": "#c099ff",
+      "quote4": "#ffc777",
+      "border": "#444a73"
+    },
+    "light": {
+      "bodyText": "#2f3545",
+      "bodyBackground": "#f7f8fc",
+      "alternateBackground": "#edf0f7",
+      "headerText": "#34548a",
+      "headerLabel": "#68739a",
+      "headerValue": "#2f3545",
+      "headerEmail": "#147d91",
+      "quote1": "#34548a",
+      "quote2": "#587539",
+      "quote3": "#7847a9",
+      "quote4": "#9a5b13",
+      "border": "#c6cad8",
+      "selectionText": "#ffffff",
+      "chromeBackground": "#e9ecf4",
+      "chromeText": "#2f3545",
+      "chromeAccent": "#cbd3e6",
+      "chromeBorder": "#b8bfd1"
+    },
+    "dark": {
+      "bodyText": "#c8d3f5",
+      "bodyBackground": "#222436",
+      "alternateBackground": "#1b1d2b",
+      "headerText": "#82aaff",
+      "headerLabel": "#828bb8",
+      "headerValue": "#c8d3f5",
+      "headerEmail": "#86e1fc",
+      "quote1": "#82aaff",
+      "quote2": "#c3e88d",
+      "quote3": "#c099ff",
+      "quote4": "#ffc777",
+      "border": "#444a73",
+      "selectionText": "#ffffff",
+      "chromeBackground": "#1b1d2b",
+      "chromeText": "#c8d3f5",
+      "chromeAccent": "#444a73",
+      "chromeBorder": "#444a73"
+    }
+  }
+}
