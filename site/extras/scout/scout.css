@@ -1,17 +1,72 @@
-/* Download controls scoped to the Scout release page. */
+/* Scout page: roomy download controls and a compact keyboard reference. */
+#downloads, #keyboard-shortcuts { scroll-margin-top: 6rem; }
+#downloads .mini-grid { gap: 24px; }
+#downloads .mini-card { min-width: 0; padding: 24px; }
+#downloads .mini-card h3 { line-height: 1.5; margin-bottom: 12px; }
+#downloads .mini-card h3 small { color: var(--fg-dim); font-size: .78em; font-weight: 400; }
+#downloads .mini-card p { line-height: 1.7; }
+#downloads .mini-card code { overflow-wrap: anywhere; }
+#downloads .mini-card .card-actions { display: grid; gap: 12px; margin: 20px 0; }
 #downloads .mini-card a.card-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  margin: .4rem .5rem .4rem 0;
-  padding: .6rem .85rem;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--blue);
   font-size: .9rem;
+  line-height: 1.5;
   text-decoration: none;
 }
-#downloads .mini-card a.card-link:hover { background: var(--bg-hover); }
-#downloads .mini-card a.card-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+#downloads .mini-card a.card-link:hover { background: var(--bg-hover); border-color: var(--blue); }
 #downloads .mini-card a.primary-download { background: var(--blue); color: var(--bg-darker); font-weight: 600; }
 #downloads .mini-card a.primary-download:hover { filter: brightness(1.08); }
-#downloads .card-actions { display: flex; flex-wrap: wrap; }
+#downloads .download-status { display: block; margin-top: 20px; padding-left: 12px; border-left: 2px solid var(--border); color: var(--fg-dim); font-size: .9rem; }
+.feature-card .card-actions { margin: 20px 0; gap: 12px; }
+.feature-card .card-actions:last-child { margin-bottom: 0; }
+.feature-card .card-actions a.card-link { min-height: 44px; padding: 10px 14px; line-height: 1.5; border-radius: var(--radius-sm); }
+#downloads a.card-link:focus-visible, .feature-card a.card-link:focus-visible,
+#keyboard-shortcuts summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+#keyboard-shortcuts .section-head { margin-bottom: 20px; }
+.shortcut-platform { max-width: 76ch; margin-bottom: 24px; color: var(--fg-dim); line-height: 1.9; }
+.shortcut-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.shortcut-panel { min-width: 0; padding: 24px; background: var(--bg-darker); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.shortcut-panel h3 { margin-bottom: 16px; font-size: 1.05rem; }
+#keyboard-shortcuts kbd { display: inline-block; min-width: 1.8em; padding: 2px 6px; border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 4px; background: var(--bg-raised); color: var(--fg); font-family: var(--font-mono); font-size: .8rem; line-height: 1.5; text-align: center; white-space: nowrap; }
+.shortcut-list { margin: 0; }
+.shortcut-list > div { display: grid; grid-template-columns: minmax(110px, .8fr) minmax(0, 1.4fr); gap: 16px; align-items: start; padding: 15px 0; border-top: 1px solid var(--border); }
+.shortcut-list dt { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.shortcut-list dd { margin: 0; color: var(--fg); font-size: .9rem; line-height: 1.65; }
+.key-combination { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.key-combination > span, .key-or { color: var(--fg-dim); font-size: .8rem; }
+.shortcut-writing { margin-top: 24px; padding: 0 24px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.shortcut-writing summary { padding: 20px 0; cursor: pointer; font-weight: 600; color: var(--blue); }
+.shortcut-writing > p { max-width: 78ch; color: var(--fg-dim); margin: 0 0 20px; }
+.shortcut-writing .shortcut-list { padding-bottom: 8px; }
+.shortcut-writing .shortcut-list > div { grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr); }
+.shortcut-upcoming { display: flex; align-items: flex-start; gap: 20px; margin-top: 24px; padding: 24px; border-left: 3px solid var(--blue); background: var(--bg-darker); }
+.shortcut-upcoming h3 { font-size: 1rem; margin-bottom: 10px; }
+.shortcut-upcoming p { color: var(--fg); line-height: 1.8; }
+.shortcut-upcoming .shortcut-release-note { color: var(--fg-dim); margin-top: 10px; font-size: .85rem; }
+#keyboard-shortcuts .shortcut-upcoming-key kbd { min-width: 44px; padding: 7px 10px; font-size: 1.2rem; }
+@media (max-width: 800px) {
+  .shortcut-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  #downloads .mini-card, .shortcut-panel { padding: 20px; }
+  .hero-cta { gap: 12px; }
+  .hero-cta .btn { width: 100%; justify-content: center; }
+  .shortcut-list > div, .shortcut-writing .shortcut-list > div { grid-template-columns: 1fr; gap: 8px; }
+  .shortcut-writing { padding: 0 20px; }
+  .shortcut-upcoming { gap: 14px; padding: 20px 16px; }
+  .shortcut-upcoming-key { display: none; }
+}
+/* Let long build commands scroll inside their panel, and footer links wrap. */
+#build .repo-code { min-width: 0; }
+#build .repo-code pre { min-width: 0; max-width: 100%; }
+.footer .foot-links { flex-wrap: wrap; gap: 12px 24px; }
+.footer .foot-links a { display: inline-flex; align-items: center; min-height: 36px; }
