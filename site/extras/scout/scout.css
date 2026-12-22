@@ -70,3 +70,11 @@
 #build .repo-code pre { min-width: 0; max-width: 100%; }
 .footer .foot-links { flex-wrap: wrap; gap: 12px 24px; }
 .footer .foot-links a { display: inline-flex; align-items: center; min-height: 36px; }
+
+.theme-gallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1.25rem;align-items:start}
+.theme-card {overflow:hidden;background:#161b25;border:1px solid #394152;border-radius:.8rem}
+.theme-card img {display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#0a0c12}
+.theme-card>div:last-child {padding:1rem 1.2rem 1.25rem}
+.theme-card h3 {margin:0 0 .6rem}
+.theme-colors {display:flex;height:.65rem;background:#384254}
+.theme-colors i {flex:1}

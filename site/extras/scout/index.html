@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scout 0.1.5 — Usenet Newsreader for Windows, Mac and Linux</title>
-  <meta name="description" content="Download Scout 0.1.5 for Windows, macOS Intel and Linux. A threaded Usenet newsreader with offline reading, multilingual UI and subscription autocomplete." />
+  <title>Scout 0.1.7 — Usenet Newsreader for Windows, Mac and Linux</title>
+  <meta name="description" content="Download Scout 0.1.7 for Intel Mac and Linux, or the previous Windows installer. A threaded Usenet newsreader with offline reading, multilingual UI and subscription autocomplete." />
   <link rel="canonical" href="https://cerberix.org/extras/scout/" />
-  <meta property="og:title" content="Scout 0.1.5 — Usenet Newsreader" />
+  <meta property="og:title" content="Scout 0.1.7 — Usenet Newsreader" />
   <meta property="og:description" content="Smoother reading, wider compose fields, subscription autocomplete, and English, Italian, Spanish and German interfaces." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cerberix.org/extras/scout/" />
   <meta name="theme-color" content="#222436" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/style.css?v=20261215-scout" />
-  <link rel="stylesheet" href="/extras/scout/scout.css?v=20261218-shortcuts" />
+  <link rel="stylesheet" href="/extras/scout/scout.css?v=017gallery" />
 </head>
 <body>
   <div class="bg-grid"></div>
@@ -32,7 +32,7 @@
   <main>
     <section class="page-hero">
       <div class="crumbs"><a href="/">Home</a> / <a href="/extras/">Extras</a> / Scout</div>
-      <div class="eyebrow">Scout 0.1.5 &middot; Windows, macOS Intel and Linux</div>
+      <div class="eyebrow">Scout 0.1.7 &middot; Windows, macOS Intel and Linux</div>
       <h1>Scout</h1>
       <p>
         A full-featured desktop Usenet newsreader inspired by Forté Agent and Pan.
@@ -42,7 +42,8 @@
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#downloads">Download Scout</a>
-        <a class="btn btn-ghost" href="#whats-new">What’s new in 0.1.5</a>
+        <a class="btn btn-ghost" href="#whats-new">What’s new in 0.1.7</a>
+        <a class="btn btn-ghost" href="#themes">Themes</a>
         <a class="btn btn-ghost" href="#keyboard-shortcuts">Keyboard shortcuts</a>
         <a class="btn btn-ghost" href="mailto:bugs@cerberix.org?subject=Scout%20bug%20report">Report a bug</a>
       </div>
@@ -60,73 +61,67 @@
 
     <section id="whats-new" class="features" style="padding-top: 0;">
       <div class="section-head">
-        <h2>What’s new in 0.1.5</h2>
-        <p>Less interruption while reading, more room while writing.</p>
-      </div>
-      <div class="feature-grid">
-        <article class="feature-card"><h3>Wider compose fields</h3><p>Newsgroup and Subject fields fill the available width. Type a group prefix to see up to five matches from your subscriptions on the current server. Comma-separated crossposts keep the other destinations intact.</p></article>
-        <article class="feature-card"><h3>Smoother article checks</h3><p>Read cached articles while Scout checks for new headers. Group rows stay visible during refresh. First visits load the latest 300 headers; later checks fetch newer headers. Choose “Load older articles…” when you want more history.</p></article>
-        <article class="feature-card"><h3>Your language, your profile</h3><p>Use Scout in English, Italian, Spanish or German. Wider Settings forms include a profile selector so you can edit another saved profile without changing your connection. Signatures support multiple lines.</p></article>
-      </div>
-      <p class="repo-note">Connect goes straight to your saved server. Group search and subscription filtering have clearer spacing and theme-aware borders, including classic gray panels for Dial-Up 95. <a href="https://github.com/yodabytz/Scout/blob/v0.1.5/RELEASE-NOTES.md">Read the full release notes</a>.</p>
-    </section>
+        <h2>What’s new in 0.1.7</h2><p>Save the articles you want to keep and pick up where you left off.</p></div>
+<div class="feature-grid"><article class="feature-card"><h3>Folders and routing</h3><p>Organize saved articles into folders and route downloads by subject, author or group. Filter cached articles by posting date.</p></article>
+<article class="feature-card"><h3>Tabs and portable profiles</h3><p>Resume your reading tabs and transfer settings, themes and your article library to another computer.</p></article>
+<article class="feature-card"><h3>Files and emoji</h3><p>Post and download multipart binaries. Browse the emoji picker by category or search as you compose.</p></article></div></section>
 
     <section id="downloads" style="padding-top: 0;">
       <div class="section-head">
         <h2>Downloads</h2>
-        <p>All downloads below are Scout 0.1.5, including the wider compose fields and subscription-only newsgroup autocomplete.</p>
+        <p>Scout 0.1.7 is available for Intel Mac and Linux. Windows users can download 0.1.6 while the new installer is pending.</p>
       </div>
       <div class="mini-grid">
         <article class="mini-card">
-          <h3>Windows x64 <small>v0.1.5</small></h3>
-          <p>Windows x64 installer and ZIP with Qt, SQLite and runtime libraries included. Built and tested on Windows 11; Windows 10 version 1809 or later is also supported by the bundled Qt runtime.</p>
+          <h3>Windows x64 <small>v0.1.6</small></h3>
+          <p>Windows x64 installer with Qt, SQLite and runtime libraries included. Built and tested on Windows 11; Windows 10 version 1809 or later is also supported by the bundled Qt runtime.</p>
           <div class="card-actions">
-            <a class="card-link primary-download" download href="/extras/scout/downloads/Scout-0.1.5-Setup.exe?v=0.1.5">Download Windows installer</a>
-            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.5-windows-x64.zip?v=0.1.5">Download Windows ZIP</a>
+            <a class="card-link primary-download" download href="/extras/scout/downloads/Scout-0.1.6-Setup.exe?v=0.1.6">Download Windows 0.1.6</a>
           </div>
-          <p><small>The installer preserves your settings. The ZIP uses your normal Windows user profile for data; a portable-data mode is not included yet.</small></p>
+          <p><small>The installer preserves your settings.</small></p>
         </article>
         <article class="mini-card">
-          <h3>macOS Intel <small>v0.1.5</small></h3>
-          <p>Self-contained Intel bundle for macOS 12 Monterey and later. The archive contains <code>scout.app</code> and its Qt runtime.</p>
+          <h3>macOS Intel <small>v0.1.7</small></h3>
+          <p>Self-contained Intel bundle for macOS 12 Monterey and later. The archive contains <code>Scout.app</code> and its Qt runtime.</p>
           <div class="card-actions">
-            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.5-macos-intel.zip?v=0.1.5">Download Intel app</a>
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.7-macos-intel.zip?v=0.1.7">Download Intel app</a>
           </div>
-          <p><small>After downloading, open the archive and move <code>scout.app</code> to Applications. This build is not notarized.</small></p>
+          <p><small>After downloading, open the archive and move <code>Scout.app</code> to Applications. This build is not notarized.</small></p>
         </article>
         <article class="mini-card">
-          <h3>Ubuntu / Lubuntu Linux <small>v0.1.5</small></h3>
+          <h3>Ubuntu / Lubuntu Linux <small>v0.1.7</small></h3>
           <p>Native amd64 DEB built and install-tested on Ubuntu 24.04. Qt runtime dependencies are installed by apt. Compatible Ubuntu flavors can use the same package.</p>
           <div class="card-actions">
-            <a class="card-link" download href="/extras/scout/downloads/scout_0.1.5_amd64.deb?v=0.1.5">Download Linux .deb</a>
+            <a class="card-link" download href="/extras/scout/downloads/scout_0.1.7_amd64.deb?v=0.1.7">Download Linux .deb</a>
           </div>
-          <p><small>Install with <code>sudo apt install ./scout_0.1.5_amd64.deb</code>. Other distributions and older releases may need a source build against their own Qt libraries.</small></p>
+          <p><small>Install with <code>sudo apt install ./scout_0.1.7_amd64.deb</code>. Other distributions and older releases may need a source build against their own Qt libraries.</small></p>
         </article>
         <article class="mini-card">
-          <h3>Arch Linux <small>v0.1.5</small></h3>
+          <h3>Fedora Linux <small>v0.1.7</small></h3><p>Fedora 43 x86_64 package. Install with <code>sudo dnf install ./scout-0.1.7-1.x86_64.rpm</code>.</p><a class="card-link" download href="/extras/scout/downloads/scout-0.1.7-1.x86_64.rpm">Download RPM</a></article>
+        <article class="mini-card"><h3>Arch Linux <small>v0.1.7</small></h3>
           <p>Signed x86_64 package built and tested on current Arch Linux. Available through cerberix-extra and as a direct download; pacman installs its Qt 6 and SQLite dependencies.</p>
           <div class="card-actions">
-            <a class="card-link" download href="/extras/scout/downloads/scout-0.1.5-1-x86_64.pkg.tar.zst?v=0.1.5">Download pacman package</a>
-            <a class="card-link" download="PKGBUILD" href="/extras/scout/downloads/Scout-0.1.5-PKGBUILD">Download PKGBUILD</a>
+            <a class="card-link" download href="/extras/scout/downloads/scout-0.1.7-11-x86_64.pkg.tar.zst?v=0.1.7">Download pacman package</a>
+            <a class="card-link" download="PKGBUILD" href="/extras/scout/downloads/PKGBUILD">Download PKGBUILD</a>
           </div>
-          <p><small>With <a href="/extras/#repo-setup">cerberix-extra configured</a>, run <code>sudo pacman -Syu scout</code>. For the direct download, use <code>sudo pacman -U scout-0.1.5-1-x86_64.pkg.tar.zst</code>.</small></p>
+          <p><small>With <a href="/extras/#repo-setup">cerberix-extra configured</a>, run <code>sudo pacman -Syu scout</code>. For the direct download, use <code>sudo pacman -U scout-0.1.7-11-x86_64.pkg.tar.zst</code>.</small></p>
         </article>
         <article class="mini-card">
-          <h3>Source code <small>v0.1.5</small></h3>
-          <p>Scout 0.1.5 source archive, excluding local credentials, build outputs, and private release backups.</p>
+          <h3>Source code <small>v0.1.7</small></h3>
+          <p>Scout 0.1.7 source archive, excluding local credentials, build outputs, and private release backups.</p>
           <div class="card-actions">
-            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.5-source.tar.gz?v=0.1.5">Download source tar.gz</a>
-            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.5.sha256?v=0.1.5">SHA-256 checksums</a>
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.7-source.tar.gz?v=0.1.7">Download source tar.gz</a>
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.7.sha256?v=0.1.7">SHA-256 checksums</a>
             <a class="card-link" href="https://github.com/yodabytz/Scout">View Scout on GitHub</a>
           </div>
         </article>
         <article class="mini-card">
-          <h3>macOS Apple silicon <small>v0.1.5 source / binary pending</small></h3>
+          <h3>macOS Apple silicon <small>v0.1.7 source / binary pending</small></h3>
           <p>The ARM64 CMake preset and shared source are included, but a native Silicon bundle is not published until it has been built and verified on an Apple silicon host.</p>
           <span class="download-status">Native build pending verification</span>
         </article>
         <article class="mini-card">
-          <h3>macOS Catalina Intel <small>v0.1.5 source / binary pending</small></h3>
+          <h3>macOS Catalina Intel <small>v0.1.7 source / binary pending</small></h3>
           <p>The Catalina x86_64 preset is included in the source. A Catalina binary requires a Qt 6.5.x toolchain and native Catalina verification, so no unverified binary is offered.</p>
           <span class="download-status">Build pending verification</span>
         </article>
@@ -136,7 +131,7 @@
     <section id="keyboard-shortcuts" aria-labelledby="keyboard-title" style="padding-top: 0;">
       <div class="section-head">
         <h2 id="keyboard-title">Keyboard shortcuts</h2>
-        <p>A quick reference for Scout 0.1.5. Use single-letter actions with the group or article list focused.</p>
+        <p>A quick reference for Scout 0.1.7. Use single-letter actions with the group or article list focused.</p>
       </div>
       <p class="shortcut-platform">On Mac, use <kbd>⌘ Command</kbd> wherever <kbd>Ctrl</kbd> appears, and <kbd>Option</kbd> for <kbd>Alt</kbd>. The Quit command has its own platform-specific keys below.</p>
       <div class="shortcut-grid">
@@ -178,10 +173,7 @@
             <div><dt><span class="key-combination"><kbd>Esc</kbd></span></dt><dd>Dismiss suggestions or cancel a dialog.</dd></div>
         </dl>
       </details>
-      <aside class="shortcut-upcoming" aria-label="Coming in Scout 0.1.6">
-        <div class="shortcut-upcoming-key"><kbd>T</kbd></div>
-        <div><h3>Quick theme switching · coming in 0.1.6</h3><p>Press <kbd>T</kbd> while browsing to open the theme picker. Use the arrow keys to choose, <kbd>Enter</kbd> to apply, or <kbd>Esc</kbd> to cancel. Your light/dark setting stays the same. Also available from <b>View → Switch Theme…</b>.</p><p class="shortcut-release-note">Not included in the current 0.1.5 downloads.</p></div>
-      </aside>
+      <p class="repo-note">Press <kbd>T</kbd> to switch themes. Use <kbd>⌘⇧L</kbd> on Mac or <kbd>Ctrl+Shift+L</kbd> on Linux to toggle light and dark mode.</p>
     </section>
 
     <section id="build" style="padding-top: 0;">
@@ -191,8 +183,8 @@
       </div>
       <div class="repo-card">
         <div class="repo-code">
-<pre><code>tar -xzf Scout-0.1.5-source.tar.gz
-cd Scout-0.1.5
+<pre><code>tar -xzf Scout-0.1.7-source.tar.gz
+cd scout-0.1.7
 cmake --preset linux-debug
 cmake --build --preset linux-debug -j2
 ctest --preset linux-debug --output-on-failure</code></pre>
@@ -205,19 +197,27 @@ ctest --preset mac-debug --output-on-failure</code></pre>
       </div>
     </section>
 
-    <section class="features" style="padding-top: 0;">
-      <div class="section-head">
-        <h2>Themes</h2>
-        <p>Install named JSON themes with intentional light and dark palettes, including pane surfaces, alternating article rows, headers, chrome, and borders.</p>
-      </div>
-      <div class="feature-grid">
-        <article class="feature-card"><h3>Dial-Up 95</h3><p>The complete classic desktop theme: silver and navy light mode, slate dark mode, fixed artwork, pane surfaces, headers, borders, separator artwork, and matching toolbar icons.</p><div class="card-actions"><a class="card-link" download href="/extras/scout/downloads/Dial-Up-95.scout-theme.zip?v=20261216-1">Download Dial-Up 95 theme</a></div><p><small>Install it with <b>View → Customize Theme → Install Theme…</b>; Scout imports the ZIP and its light/dark artwork together.</small></p></article>
-        <article class="feature-card"><h3>Ember</h3><p>Burnt charcoal surfaces with warm orange headers and quote colors.</p><div class="card-actions"><a class="card-link" download href="/extras/scout/downloads/Ember.scout-theme.json">Download Ember theme</a></div></article>
-        <article class="feature-card"><h3>Tokyo Night Moon</h3><p>Classic deep blue-gray dark mode plus a readable pale blue-gray light mode.</p><div class="card-actions"><a class="card-link" download href="/extras/scout/downloads/Tokyo-Night-Moon.scout-theme.json">Download Tokyo Night Moon theme</a></div></article>
-        <article class="feature-card"><h3>Verdant Paper</h3><p>Paper-white reading surfaces, subtle green striping, dark green-gray text, and a coordinated dark mode.</p><div class="card-actions"><a class="card-link" download href="/extras/scout/downloads/Verdant-Paper.scout-theme.json">Download Verdant Paper theme</a></div></article>
-      </div>
-      <p class="repo-note">In Scout, choose <b>View → Customize Theme → Install Theme…</b>. Create a named theme, type hexadecimal colors such as <code>#30241e</code>, and export the JSON file to share it.</p>
-    </section>
+    <section class="features" id="themes"><div class="section-head"><h2>Themes</h2><p>Browse the previews at full size. Install a theme ZIP in View → Customize Theme → Files.</p></div><div class="theme-gallery"><article class="theme-card"><a href="/extras/scout/previews/blue-hour.webp" aria-label="Open full preview of Blue Hour"><img loading="lazy" src="/extras/scout/previews/blue-hour.webp" alt="Blue Hour theme preview"></a><div><h3>Blue Hour</h3><a class="card-link" download href="/extras/scout/downloads/Blue-Hour.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/catscan.webp" aria-label="Open full preview of CatScan"><img loading="lazy" src="/extras/scout/previews/catscan.webp" alt="CatScan theme preview"></a><div><h3>CatScan</h3><a class="card-link" download href="/extras/scout/downloads/CatScan.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/dial-up-95.webp" aria-label="Open full preview of Dial-Up 95"><img loading="lazy" src="/extras/scout/previews/dial-up-95.webp" alt="Dial-Up 95 theme preview"></a><div><h3>Dial-Up 95</h3><a class="card-link" download href="/extras/scout/downloads/Dial-Up-95.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/ember.webp" aria-label="Open full preview of Ember"><img loading="lazy" src="/extras/scout/previews/ember.webp" alt="Ember theme preview"></a><div><h3>Ember</h3><a class="card-link" download href="/extras/scout/downloads/Ember.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/kiln.webp" aria-label="Open full preview of Kiln"><img loading="lazy" src="/extras/scout/previews/kiln.webp" alt="Kiln theme preview"></a><div><h3>Kiln</h3><a class="card-link" download href="/extras/scout/downloads/Kiln.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/nautilus.webp" aria-label="Open full preview of Nautilus"><img loading="lazy" src="/extras/scout/previews/nautilus.webp" alt="Nautilus theme preview"></a><div><h3>Nautilus</h3><a class="card-link" download href="/extras/scout/downloads/Nautilus.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/rapid-unscheduled-reading.webp" aria-label="Open full preview of Rapid Unscheduled Reading"><img loading="lazy" src="/extras/scout/previews/rapid-unscheduled-reading.webp" alt="Rapid Unscheduled Reading theme preview"></a><div><h3>Rapid Unscheduled Reading</h3><a class="card-link" download href="/extras/scout/downloads/Rapid-Unscheduled-Reading.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/rootbadger.webp" aria-label="Open full preview of RootBadger"><img loading="lazy" src="/extras/scout/previews/rootbadger.webp" alt="RootBadger theme preview"></a><div><h3>RootBadger</h3><a class="card-link" download href="/extras/scout/downloads/RootBadger.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/tokyo-night-moon.webp" aria-label="Open full preview of Tokyo Night Moon"><img loading="lazy" src="/extras/scout/previews/tokyo-night-moon.webp" alt="Tokyo Night Moon theme preview"></a><div><h3>Tokyo Night Moon</h3><a class="card-link" download href="/extras/scout/downloads/Tokyo-Night-Moon.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/tuxedo.webp" aria-label="Open full preview of Tuxedo"><img loading="lazy" src="/extras/scout/previews/tuxedo.webp" alt="Tuxedo theme preview"></a><div><h3>Tuxedo</h3><a class="card-link" download href="/extras/scout/downloads/Tuxedo.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><a href="/extras/scout/previews/verdant-paper.webp" aria-label="Open full preview of Verdant Paper"><img loading="lazy" src="/extras/scout/previews/verdant-paper.webp" alt="Verdant Paper theme preview"></a><div><h3>Verdant Paper</h3><a class="card-link" download href="/extras/scout/downloads/Verdant-Paper.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#242424"></i><i style="background:#202020"></i><i style="background:#3a3a3a"></i><i style="background:#7fbfff"></i></div><div><h3>Agent 95</h3><a class="card-link" download href="/extras/scout/downloads/Agent-95.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#20252b"></i><i style="background:#20252b"></i><i style="background:#34404b"></i><i style="background:#8fc7ff"></i></div><div><h3>Agent 99</h3><a class="card-link" download href="/extras/scout/downloads/Agent-99.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#31151b"></i><i style="background:#240f14"></i><i style="background:#242124"></i><i style="background:#f6b384"></i><i style="background:#fbc18d"></i></div><div><h3>Darkroom</h3><a class="card-link" download href="/extras/scout/downloads/Darkroom.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#142540"></i><i style="background:#101e34"></i><i style="background:#1c2533"></i><i style="background:#99b9fa"></i><i style="background:#bcd0ff"></i></div><div><h3>Holy Cow! Midnight</h3><a class="card-link" download href="/extras/scout/downloads/Holy-Cow-Midnight.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#fff4dd"></i><i style="background:#1c1f26"></i><i style="background:#21242c"></i><i style="background:#095dcc"></i><i style="background:#a9ceff"></i></div><div><h3>Holy Cow! Spotted</h3><a class="card-link" download href="/extras/scout/downloads/Holy-Cow-Spotted.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#fff4dd"></i><i style="background:#1c1f26"></i><i style="background:#21242c"></i><i style="background:#095dcc"></i><i style="background:#a9ceff"></i></div><div><h3>Holy Cow!</h3><a class="card-link" download href="/extras/scout/downloads/Holy-Cow.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#1a1b26"></i><i style="background:#606279"></i></div><div><h3>MyTheme</h3><a class="card-link" download href="/extras/scout/downloads/MyTheme.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#49203f"></i><i style="background:#300f2b"></i><i style="background:#281327"></i><i style="background:#b82960"></i><i style="background:#ffabd5"></i></div><div><h3>Petal Post</h3><a class="card-link" download href="/extras/scout/downloads/Petal-Post.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#102e23"></i><i style="background:#11291f"></i><i style="background:#192a24"></i><i style="background:#8ebfa5"></i><i style="background:#b4e0c3"></i></div><div><h3>Stillwater</h3><a class="card-link" download href="/extras/scout/downloads/Stillwater.scout-theme.zip">Download theme</a></div></article>
+<article class="theme-card"><div class="theme-colors" aria-hidden="true"><i style="background:#4D355F"></i><i style="background:#22142E"></i><i style="background:#2B2039"></i><i style="background:#A7CC75"></i><i style="background:#EFC8FC"></i></div><div><h3>Under the Bridge</h3><a class="card-link" download href="/extras/scout/downloads/Under-the-Bridge.scout-theme.zip">Download theme</a></div></article></div></section>
 
     <section class="features" style="padding-top: 0;">
       <div class="section-head">
