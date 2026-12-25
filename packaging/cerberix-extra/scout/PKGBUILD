@@ -1,15 +1,17 @@
 pkgname=scout
-pkgver=0.1.7
-pkgrel=11
+pkgver=0.1.8
+pkgrel=2
 pkgdesc='Cross-platform graphical Usenet newsreader'
 arch=('x86_64')
 url='https://cerberix.org/extras/scout/'
 license=('custom')
-depends=('qt6-base' 'sqlite' 'libarchive' 'noto-fonts-emoji')
-makedepends=('cmake' 'ninja')
+depends=('qt6-base' 'sqlite' 'libarchive' 'noto-fonts-emoji' 'hunspell')
+makedepends=('cmake' 'ninja' 'go')
+checkdepends=('python' 'openssl')
+optdepends=('gnupg: OpenPGP signing and verification')
 options=('!debug')
 source=("scout-${pkgver}.tar.gz::https://cerberix.org/extras/scout/downloads/Scout-${pkgver}-source.tar.gz")
-sha256sums=('4e7c2657f7a9fa709e2a467aedd2ec10cc38ef2333f1cee6883592f19a9fbca6')
+sha256sums=('036b417fba6b6a48464c59326443e6dfc59e9b26f9779b8b8e3940ccadfe9435')
 
 build() {
     cmake -S "${srcdir}/scout-${pkgver}" -B build -G Ninja \

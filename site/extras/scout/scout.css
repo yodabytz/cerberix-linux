@@ -78,3 +78,11 @@
 .theme-card h3 {margin:0 0 .6rem}
 .theme-colors {display:flex;height:.65rem;background:#384254}
 .theme-colors i {flex:1}
+
+.plugin-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 24rem),1fr)); gap:1.25rem }
+.plugin-card { display:grid; grid-template-columns:80px 1fr; align-items:start; gap:1.2rem; padding:1.4rem; border:1px solid #394152; background:#161b25; border-radius:.8rem }
+.plugin-card img { width:80px;height:80px;object-fit:contain }
+.plugin-card h3 { margin:0 }
+.plugin-card small { font-size:.7em; color:#bac4d3; white-space:nowrap }
+.plugin-card p { margin:.55rem 0 1rem }
+@media(max-width:480px){.plugin-card{grid-template-columns:56px 1fr;gap:.8rem}.plugin-card img{width:56px;height:56px}}

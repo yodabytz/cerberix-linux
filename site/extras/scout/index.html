@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scout 0.1.7 — Usenet Newsreader for Windows, Mac and Linux</title>
-  <meta name="description" content="Download Scout 0.1.7 for Windows x64, Intel Mac, and Linux. A threaded Usenet newsreader with offline reading, multilingual UI and subscription autocomplete." />
+  <title>Scout 0.1.8 — Usenet Newsreader for Windows, Mac and Linux</title>
+  <meta name="description" content="Download Scout 0.1.8 for Windows x64, Intel Mac, and Linux. Watch threads, read offline and customize your newsreader with plugins." />
   <link rel="canonical" href="https://cerberix.org/extras/scout/" />
-  <meta property="og:title" content="Scout 0.1.7 — Usenet Newsreader" />
-  <meta property="og:description" content="Smoother reading, wider compose fields, subscription autocomplete, and English, Italian, Spanish and German interfaces." />
+  <meta property="og:title" content="Scout 0.1.8 — Usenet Newsreader" />
+  <meta property="og:description" content="Watch threads, save them for offline reading and add plugins to Scout on Windows, Intel Mac and Linux." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cerberix.org/extras/scout/" />
   <meta name="theme-color" content="#222436" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/style.css?v=20261215-scout" />
-  <link rel="stylesheet" href="/extras/scout/scout.css?v=017gallery" />
+  <link rel="stylesheet" href="/extras/scout/scout.css?v=018plugins" />
 </head>
 <body>
   <div class="bg-grid"></div>
@@ -32,7 +32,7 @@
   <main>
     <section class="page-hero">
       <div class="crumbs"><a href="/">Home</a> / <a href="/extras/">Extras</a> / Scout</div>
-      <div class="eyebrow">Scout 0.1.7 &middot; Windows, macOS Intel and Linux</div>
+      <div class="eyebrow">Scout 0.1.8 &middot; Windows, macOS Intel and Linux</div>
       <h1>Scout</h1>
       <p>
         A full-featured desktop Usenet newsreader inspired by Forté Agent and Pan.
@@ -42,7 +42,8 @@
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#downloads">Download Scout</a>
-        <a class="btn btn-ghost" href="#whats-new">What’s new in 0.1.7</a>
+        <a class="btn btn-ghost" href="#whats-new">What’s new in 0.1.8</a>
+        <a class="btn btn-ghost" href="#plugins">Plugins</a>
         <a class="btn btn-ghost" href="#themes">Themes</a>
         <a class="btn btn-ghost" href="#keyboard-shortcuts">Keyboard shortcuts</a>
         <a class="btn btn-ghost" href="mailto:bugs@cerberix.org?subject=Scout%20bug%20report">Report a bug</a>
@@ -59,70 +60,73 @@
       </div>
     </section>
 
-    <section id="whats-new" class="features" style="padding-top: 0;">
-      <div class="section-head">
-        <h2>What’s new in 0.1.7</h2><p>Save the articles you want to keep and pick up where you left off.</p></div>
-<div class="feature-grid"><article class="feature-card"><h3>Folders and routing</h3><p>Organize saved articles into folders and route downloads by subject, author or group. Filter cached articles by posting date.</p></article>
-<article class="feature-card"><h3>Tabs and portable profiles</h3><p>Resume your reading tabs and transfer settings, themes and your article library to another computer.</p></article>
-<article class="feature-card"><h3>Files and emoji</h3><p>Post and download multipart binaries. Browse the emoji picker by category or search as you compose.</p></article></div></section>
+    <section id="whats-new" class="features"><div class="section-head"><h2>What’s new in 0.1.8</h2></div><div class="feature-grid">
+<article class="feature-card"><h3>Follow a conversation</h3><p>Watch a thread or just one branch. Open Watched Threads to jump back to the first unread reply. Scout can remember which branches you collapsed.</p></article>
+<article class="feature-card"><h3>Read offline or by date</h3><p>Save a thread or the unread articles in a group for offline reading. Prefer a timeline? Turn off “Group articles into threads” in Reading settings and click Date to reverse the order.</p></article>
+<article class="feature-card"><h3>Write with your own dictionary</h3><p>Choose a spelling suggestion, teach Scout a word or ignore it for one draft. Your personal dictionary travels with your profile backup.</p></article>
+<article class="feature-card"><h3>Review what you sent</h3><p>Open Outbox and Sent to inspect the outgoing article or look it up on the server. Optional OpenPGP controls let you sign text posts and choose whether to include your public key.</p></article>
+<article class="feature-card"><h3>Organize your reading</h3><p>Rename and move folders, import saved messages and see unread totals across subfolders. Each posting profile can use its own installed theme.</p></article>
+<article class="feature-card"><h3>Install plugins</h3><p>Add, update, disable or remove a plugin in Settings. GhostPost and Followup Scout are available below for all three platforms.</p></article>
+</div></section>
+<section class="features" id="plugins"><div class="section-head"><h2>Plugins</h2><p>Download a plugin, then open <strong>Settings → Plugins → Manage Plugins → Install or Update</strong> and select its file.</p></div><div class="plugin-grid"><article class="plugin-card"><img src="/extras/scout/previews/GhostPost-icon.png" width="80" height="80" alt=""><div><h3>GhostPost <small>v0.1.3</small></h3><p>Post a text article through Mixmin with a separate posting name and address. Choose a direct or proxy connection and review the outgoing article before sending.</p><a class="card-link" download href="/extras/scout/downloads/GhostPost.scout-plugin">Download GhostPost</a></div></article><article class="plugin-card"><img src="/extras/scout/previews/FollowupScout-icon.png" width="80" height="80" alt=""><div><h3>Followup Scout <small>v0.1.0</small></h3><p>See where a public reply will go before you send it. Compare the original groups, the author’s Followup-To and your current recipients, then direct future replies to one group.</p><a class="card-link" download href="/extras/scout/downloads/FollowupScout.scout-plugin">Download Followup Scout</a></div></article></div></section>
 
     <section id="downloads" style="padding-top: 0;">
       <div class="section-head">
         <h2>Downloads</h2>
-        <p>Scout 0.1.7 is available for Windows x64, Intel Mac, and Linux.</p>
+        <p>The Windows x64 installer, Intel Mac app and Linux packages use the same Scout 0.1.8 application source. Download that source below.</p>
       </div>
       <div class="mini-grid">
         <article class="mini-card">
-          <h3>Windows x64 <small>v0.1.7</small></h3>
+          <h3>Windows x64 <small>v0.1.8</small></h3>
           <p>Windows x64 installer with Qt, SQLite and runtime libraries included. The packaged application was verified on Windows 11.</p>
           <div class="card-actions">
-            <a class="card-link primary-download" download href="/extras/scout/downloads/Scout-0.1.7-Setup.exe?v=0.1.7">Download Windows 0.1.7</a>
-            <a class="card-link" href="/extras/scout/downloads/Scout-0.1.7-Setup.exe.sha256">Installer checksum</a>
+            <a class="card-link primary-download" download href="/extras/scout/downloads/Scout-0.1.8-Setup.exe?v=0.1.8">Download Windows 0.1.8</a>
+            <a class="card-link" href="/extras/scout/downloads/Scout-0.1.8-Setup.exe.sha256">Installer checksum</a>
           </div>
           <p><small>The installer preserves your settings.</small></p>
         </article>
         <article class="mini-card">
-          <h3>macOS Intel <small>v0.1.7</small></h3>
+          <h3>macOS Intel <small>v0.1.8</small></h3>
           <p>Self-contained Intel bundle for macOS 12 Monterey and later. The archive contains <code>Scout.app</code> and its Qt runtime.</p>
           <div class="card-actions">
-            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.7-macos-intel.zip?v=0.1.7">Download Intel app</a>
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.8-macos-intel.zip?v=0.1.8">Download Intel app</a>
           </div>
           <p><small>After downloading, open the archive and move <code>Scout.app</code> to Applications. This build is not notarized.</small></p>
         </article>
         <article class="mini-card">
-          <h3>Ubuntu / Lubuntu Linux <small>v0.1.7</small></h3>
+          <h3>Ubuntu / Lubuntu Linux <small>v0.1.8</small></h3>
           <p>Native amd64 DEB built and install-tested on Ubuntu 24.04. Qt runtime dependencies are installed by apt. Compatible Ubuntu flavors can use the same package.</p>
           <div class="card-actions">
-            <a class="card-link" download href="/extras/scout/downloads/scout_0.1.7_amd64.deb?v=0.1.7">Download Linux .deb</a>
+            <a class="card-link" download href="/extras/scout/downloads/scout_0.1.8_amd64.deb?v=0.1.8">Download Linux .deb</a>
           </div>
-          <p><small>Install with <code>sudo apt install ./scout_0.1.7_amd64.deb</code>. Other distributions and older releases may need a source build against their own Qt libraries.</small></p>
+          <p><small>Install with <code>sudo apt install ./scout_0.1.8_amd64.deb</code>. Other distributions and older releases may need a source build against their own Qt libraries.</small></p>
         </article>
         <article class="mini-card">
-          <h3>Fedora Linux <small>v0.1.7</small></h3><p>Fedora 43 x86_64 package. Install with <code>sudo dnf install ./scout-0.1.7-1.x86_64.rpm</code>.</p><a class="card-link" download href="/extras/scout/downloads/scout-0.1.7-1.x86_64.rpm">Download RPM</a></article>
-        <article class="mini-card"><h3>Arch Linux <small>v0.1.7</small></h3>
+          <h3>Fedora Linux <small>v0.1.8</small></h3><p>Fedora 43 x86_64 package. Install with <code>sudo dnf install ./scout-0.1.8-1.x86_64.rpm</code>.</p><a class="card-link" download href="/extras/scout/downloads/scout-0.1.8-1.x86_64.rpm">Download RPM</a></article>
+        <article class="mini-card"><h3>Arch Linux <small>v0.1.8</small></h3>
           <p>Signed x86_64 package built and tested on current Arch Linux. Available through cerberix-extra and as a direct download; pacman installs its Qt 6 and SQLite dependencies.</p>
           <div class="card-actions">
-            <a class="card-link" download href="/extras/scout/downloads/scout-0.1.7-11-x86_64.pkg.tar.zst?v=0.1.7">Download pacman package</a>
+            <a class="card-link" download href="/extras/scout/downloads/scout-0.1.8-2-x86_64.pkg.tar.zst?v=0.1.8">Download pacman package</a>
             <a class="card-link" download="PKGBUILD" href="/extras/scout/downloads/PKGBUILD">Download PKGBUILD</a>
           </div>
-          <p><small>With <a href="/extras/#repo-setup">cerberix-extra configured</a>, run <code>sudo pacman -Syu scout</code>. For the direct download, use <code>sudo pacman -U scout-0.1.7-11-x86_64.pkg.tar.zst</code>.</small></p>
+          <p><small>With <a href="/extras/#repo-setup">cerberix-extra configured</a>, run <code>sudo pacman -Syu scout</code>. For the direct download, use <code>sudo pacman -U scout-0.1.8-2-x86_64.pkg.tar.zst</code>.</small></p>
         </article>
         <article class="mini-card">
-          <h3>Source code <small>v0.1.7</small></h3>
-          <p>Scout 0.1.7 source archive, excluding local credentials, build outputs, and private release backups.</p>
+          <h3>Source code <small>v0.1.8</small></h3>
+          <p>Build Scout from the tagged 0.1.8 source. Includes platform packaging, plugin examples and tests.</p>
           <div class="card-actions">
-            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.7-source.tar.gz?v=0.1.7">Download source tar.gz</a>
-            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.7.sha256?v=0.1.7">SHA-256 checksums</a>
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.8-source.tar.gz?v=0.1.8">Download source tar.gz</a>
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.8.sha256?v=0.1.8">SHA-256 checksums</a>
             <a class="card-link" href="https://github.com/yodabytz/Scout">View Scout on GitHub</a>
           </div>
         </article>
         <article class="mini-card">
-          <h3>macOS Apple silicon <small>v0.1.7 source / binary pending</small></h3>
+          <h3>macOS Apple silicon <small>v0.1.8 source / binary pending</small></h3>
           <p>The ARM64 CMake preset and shared source are included, but a native Silicon bundle is not published until it has been built and verified on an Apple silicon host.</p>
           <span class="download-status">Native build pending verification</span>
         </article>
         <article class="mini-card">
-          <h3>macOS Catalina Intel <small>v0.1.7 source / binary pending</small></h3>
+          <h3>macOS Catalina Intel <small>v0.1.8 source / binary pending</small></h3>
           <p>The Catalina x86_64 preset is included in the source. A Catalina binary requires a Qt 6.5.x toolchain and native Catalina verification, so no unverified binary is offered.</p>
           <span class="download-status">Build pending verification</span>
         </article>
@@ -132,7 +136,7 @@
     <section id="keyboard-shortcuts" aria-labelledby="keyboard-title" style="padding-top: 0;">
       <div class="section-head">
         <h2 id="keyboard-title">Keyboard shortcuts</h2>
-        <p>A quick reference for Scout 0.1.7. Use single-letter actions with the group or article list focused.</p>
+        <p>A quick reference for Scout 0.1.8. Use single-letter actions with the group or article list focused.</p>
       </div>
       <p class="shortcut-platform">On Mac, use <kbd>⌘ Command</kbd> wherever <kbd>Ctrl</kbd> appears, and <kbd>Option</kbd> for <kbd>Alt</kbd>. The Quit command has its own platform-specific keys below.</p>
       <div class="shortcut-grid">
@@ -180,12 +184,12 @@
     <section id="build" style="padding-top: 0;">
       <div class="section-head">
         <h2>Build Scout</h2>
-        <p>Qt 6, CMake, and a C++20 compiler are required. The checked-in presets cover Linux and macOS; Windows uses the same CMake project with MSVC or MinGW.</p>
+        <p>Build with Qt 6, CMake, a C++20 compiler, Hunspell and libarchive. Linux and Windows builds also use Go 1.22 or later for the plugin runner. The checked-in presets cover Linux and macOS; Windows uses the same CMake project with MSVC or MinGW.</p>
       </div>
       <div class="repo-card">
         <div class="repo-code">
-<pre><code>tar -xzf Scout-0.1.7-source.tar.gz
-cd scout-0.1.7
+<pre><code>tar -xzf Scout-0.1.8-source.tar.gz
+cd scout-0.1.8
 cmake --preset linux-debug
 cmake --build --preset linux-debug -j2
 ctest --preset linux-debug --output-on-failure</code></pre>
