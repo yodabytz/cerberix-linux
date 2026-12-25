@@ -148,13 +148,15 @@
         </article>
         <article class="mini-card">
           <h3>Fedora Linux <small>v0.1.8</small></h3><p>Fedora 43 x86_64 package. Install with <code>sudo dnf install ./scout-0.1.8-1.x86_64.rpm</code>.</p><a class="card-link" download href="/extras/scout/downloads/scout-0.1.8-1.x86_64.rpm">Download RPM</a></article>
-        <article class="mini-card"><h3>Arch Linux <small>v0.1.8</small></h3>
-          <p>Signed x86_64 package built and tested on current Arch Linux. Available through cerberix-extra and as a direct download; pacman installs its Qt 6 and SQLite dependencies.</p>
+        <article class="mini-card" id="pacman"><h3>Arch Linux <small>v0.1.8</small></h3>
+          <p>Install Scout from the Cerberix pacman repository (<code>cerberix-extra</code>) on x86_64 Arch Linux.</p>
+          <p><a class="card-link primary-download" href="/extras/#repo-setup">Set up the Cerberix repository</a></p>
+          <p>Once the repository is enabled, run <code>sudo pacman -Syu cerberix-extra/scout</code>. Future Scout updates arrive with your regular <code>sudo pacman -Syu</code>.</p>
           <div class="card-actions">
             <a class="card-link" download href="/extras/scout/downloads/scout-0.1.8-2-x86_64.pkg.tar.zst?v=0.1.8">Download pacman package</a>
             <a class="card-link" download="PKGBUILD" href="/extras/scout/downloads/PKGBUILD">Download PKGBUILD</a>
           </div>
-          <p><small>With <a href="/extras/#repo-setup">cerberix-extra configured</a>, run <code>sudo pacman -Syu scout</code>. For the direct download, use <code>sudo pacman -U scout-0.1.8-2-x86_64.pkg.tar.zst</code>.</small></p>
+          <p><small>To install the signed package directly, run <code>sudo pacman -U scout-0.1.8-2-x86_64.pkg.tar.zst</code> from your download directory.</small></p>
         </article>
         <article class="mini-card">
           <h3>Source code <small>v0.1.8</small></h3>
