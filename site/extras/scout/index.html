@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#222436" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/style.css?v=20261215-scout" />
-  <link rel="stylesheet" href="/extras/scout/scout.css?v=018plugins" />
+  <link rel="stylesheet" href="/extras/scout/scout.css?v=018notes2" />
 </head>
 <body>
   <div class="bg-grid"></div>
@@ -43,7 +43,7 @@
       <div class="hero-cta">
         <a class="btn btn-primary" href="#downloads">Download Scout</a>
         <a class="btn btn-ghost" href="#whats-new">What’s new in 0.1.8</a>
-        <a class="btn btn-ghost" href="#plugins">Plugins</a>
+        <a class="btn btn-ghost" href="#plugins">Download plugins</a>
         <a class="btn btn-ghost" href="#themes">Themes</a>
         <a class="btn btn-ghost" href="#keyboard-shortcuts">Keyboard shortcuts</a>
         <a class="btn btn-ghost" href="mailto:bugs@cerberix.org?subject=Scout%20bug%20report">Report a bug</a>
@@ -60,15 +60,60 @@
       </div>
     </section>
 
-    <section id="whats-new" class="features"><div class="section-head"><h2>What’s new in 0.1.8</h2></div><div class="feature-grid">
-<article class="feature-card"><h3>Follow a conversation</h3><p>Watch a thread or just one branch. Open Watched Threads to jump back to the first unread reply. Scout can remember which branches you collapsed.</p></article>
-<article class="feature-card"><h3>Read offline or by date</h3><p>Save a thread or the unread articles in a group for offline reading. Prefer a timeline? Turn off “Group articles into threads” in Reading settings and click Date to reverse the order.</p></article>
-<article class="feature-card"><h3>Write with your own dictionary</h3><p>Choose a spelling suggestion, teach Scout a word or ignore it for one draft. Your personal dictionary travels with your profile backup.</p></article>
-<article class="feature-card"><h3>Review what you sent</h3><p>Open Outbox and Sent to inspect the outgoing article or look it up on the server. Optional OpenPGP controls let you sign text posts and choose whether to include your public key.</p></article>
-<article class="feature-card"><h3>Organize your reading</h3><p>Rename and move folders, import saved messages and see unread totals across subfolders. Each posting profile can use its own installed theme.</p></article>
-<article class="feature-card"><h3>Install plugins</h3><p>Add, update, disable or remove a plugin in Settings. GhostPost and Followup Scout are available below for all three platforms.</p></article>
-</div></section>
-<section class="features" id="plugins"><div class="section-head"><h2>Plugins</h2><p>Download a plugin, then open <strong>Settings → Plugins → Manage Plugins → Install or Update</strong> and select its file.</p></div><div class="plugin-grid"><article class="plugin-card"><img src="/extras/scout/previews/GhostPost-icon.png" width="80" height="80" alt=""><div><h3>GhostPost <small>v0.1.3</small></h3><p>Post a text article through Mixmin with a separate posting name and address. Choose a direct or proxy connection and review the outgoing article before sending.</p><a class="card-link" download href="/extras/scout/downloads/GhostPost.scout-plugin">Download GhostPost</a></div></article><article class="plugin-card"><img src="/extras/scout/previews/FollowupScout-icon.png" width="80" height="80" alt=""><div><h3>Followup Scout <small>v0.1.0</small></h3><p>See where a public reply will go before you send it. Compare the original groups, the author’s Followup-To and your current recipients, then direct future replies to one group.</p><a class="card-link" download href="/extras/scout/downloads/FollowupScout.scout-plugin">Download Followup Scout</a></div></article></div></section>
+    <section id="plugins" aria-labelledby="plugins-title">
+      <div class="section-head">
+        <h2 id="plugins-title">Scout plugins</h2>
+        <p>Download a plugin for Windows, macOS or Linux. In Scout 0.1.8, open <strong>Settings → Plugins → Manage Plugins → Install or Update</strong> and choose the downloaded file.</p>
+      </div>
+      <article class="plugin-row">
+        <img src="/extras/scout/previews/GhostPost-icon.png" alt="GhostPost logo" width="112" height="112">
+        <div><h3>GhostPost <small>0.1.3</small></h3>
+          <p>Send a text post through Mixmin using a separate name and email address. Start with Nomen Nescio or enter your own alias. Choose a direct TLS connection, SOCKS5 proxy or HTTP proxy, then review the groups, headers and body before sending.</p>
+          <a download href="/extras/scout/downloads/GhostPost.scout-plugin">Download GhostPost</a>
+        </div>
+      </article>
+      <article class="plugin-row">
+        <img src="/extras/scout/previews/FollowupScout-icon.png" alt="Followup Scout logo" width="112" height="112">
+        <div><h3>Followup Scout <small>0.1.0</small></h3>
+          <p>See where your reply to a crosspost will go. The composer shows the original groups, the author’s requested follow-up group and your current recipients. You can send your reply to several groups while directing the rest of the conversation to one.</p>
+          <a download href="/extras/scout/downloads/FollowupScout.scout-plugin">Download Followup Scout</a>
+        </div>
+      </article>
+    </section>
+
+    <section id="whats-new" aria-labelledby="release-title">
+      <div class="section-head"><h2 id="release-title">What’s new in 0.1.8</h2></div>
+      <div class="release-notes">
+        <h3>Plugin support on all three platforms</h3>
+        <p>Install, update, enable, disable or remove a plugin while Scout is running. The manager shows its version, the actions it adds and any service it wants to contact. Plugin jobs report progress in Task Manager, where you can cancel them.</p>
+        <p>Plugins can add Article menu and toolbar commands, work with a selected article or cached thread, and act on selected text in a draft. They can display results in a dockable panel, export text to a file or propose an edit you can review and undo. Authors can also respond to opening an article or draft. <a href="https://github.com/yodabytz/Scout/blob/v0.1.8/plugins/README.md">Read the plugin author’s guide</a>.</p>
+
+        <h3>Threads, watches and offline reading</h3>
+        <ul>
+          <li><strong>Watch a conversation.</strong> Press <kbd>W</kbd> in the article list or reader to watch the thread. Use a reply’s context menu to watch just that branch. <strong>View → Watched Threads</strong> collects watched conversations across servers and takes you to the first unread reply in its group.</li>
+          <li><strong>Keep a branch folded.</strong> Turn on <strong>Settings → Reading → Remember collapsed branches</strong>. A branch you fold stays folded when you reopen its parent, refresh the group or restart Scout. Folded subjects show unread counts. Choose <strong>Expand Whole Thread</strong> to open everything again.</li>
+          <li><strong>Read articles individually.</strong> Turn off <strong>Group articles into threads</strong> in Reading settings for a flat list, newest first. Click Date to reverse it. Scout remembers the sort order separately for flat and threaded views.</li>
+          <li><strong>Take articles offline.</strong> Save a whole thread or the unread articles in a group. Scout downloads their bodies and preserves their read status. Task Manager shows progress, skipped binaries and unavailable articles. Cancel a download or repeat the command to retry.</li>
+        </ul>
+
+        <h3>Writing, spelling and OpenPGP</h3>
+        <ul>
+          <li><strong>Correct a word in place.</strong> Open an underlined word’s context menu to choose a suggestion. Use <strong>Learn Word</strong> for names and terms you use often, or <strong>Ignore for This Draft</strong> for a one-off. Learned words travel with your profile backup. The spell checker skips quoted replies, signatures, links and email addresses.</li>
+          <li><strong>Choose when to include a key.</strong> With GnuPG installed, you can sign a text post and verify a signed article in the reader. Each posting profile can remember whether to include its public key. Signing is a separate choice in the composer. Reading settings let you show or hide public-key blocks.</li>
+          <li><strong>Check what was sent.</strong> Open <strong>View → Outbox and Sent</strong> to inspect the outgoing source, crosspost destinations and individual binary parts. <strong>View on Server</strong> looks up the article by Message-ID. If the connection drops before the server confirms acceptance, Scout keeps the draft and warns before a resend.</li>
+        </ul>
+
+        <h3>Folders, profiles and the group list</h3>
+        <ul>
+          <li><strong>Organize saved articles.</strong> Read a folder in the main window, rename it or drag it under another folder. Collapsed folders show unread totals from their children. Import EML or NWS messages or an mbox archive from the folder menu. Scout skips Message-IDs already in that folder.</li>
+          <li><strong>Give a profile its own theme.</strong> Choose an installed theme in <strong>Settings → Profiles</strong>. Servers that share the posting profile share its appearance. Profiles can also follow Scout’s theme, and light and dark mode remain independently selectable.</li>
+          <li><strong>See the server’s article count.</strong> Hover over a group or use the Server column. The all-groups view shows it by default. Right-click the heading to set your preference separately for all groups and subscriptions. A tilde marks an estimate.</li>
+          <li><strong>Navigate by keyboard.</strong> Reading settings control single-letter commands. <kbd>N</kbd> advances to an unread article, <kbd>J</kbd> to another unread thread and <kbd>C</kbd> marks the group read.</li>
+          <li><strong>See the author’s X-Face.</strong> Articles carrying an X-Face image show it beside Headers, including when you read a saved copy. The image fits the existing title bar.</li>
+          <li><strong>Connect to RootBadger.</strong> <strong>Settings → Servers → New</strong> offers signup and sign-in. Scout also treats an idle server disconnect as a notice, so it’s easier to distinguish from a failed request.</li>
+        </ul>
+      </div>
+    </section>
 
     <section id="downloads" style="padding-top: 0;">
       <div class="section-head">
