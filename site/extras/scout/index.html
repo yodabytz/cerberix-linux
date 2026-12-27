@@ -116,6 +116,14 @@
           </div>
           <p><small>After downloading, open the archive and move <code>Scout.app</code> to Applications. This build is not notarized.</small></p>
         </article>
+        <article class="mini-card" id="apple-silicon">
+          <h3>macOS Apple silicon <small>v0.1.8 test build</small></h3>
+          <p><strong>This native ARM64 build has not been tested on other Apple silicon Macs.</strong></p>
+          <p>The app requires compatible Homebrew Qt and Hunspell libraries in <code>/opt/homebrew</code>. The supplied app bundle failed signature verification and macOS may prevent it from opening.</p>
+          <div class="card-actions">
+            <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.8-arm64.zip">Download Apple silicon test build</a>
+          </div>
+        </article>
         <article class="mini-card">
           <h3>Ubuntu / Lubuntu Linux <small>v0.1.8</small></h3>
           <p>Native amd64 DEB built and install-tested on Ubuntu 24.04. Qt runtime dependencies are installed by apt. Compatible Ubuntu flavors can use the same package.</p>
@@ -144,11 +152,6 @@
             <a class="card-link" download href="/extras/scout/downloads/Scout-0.1.8.sha256?v=0.1.8">SHA-256 checksums</a>
             <a class="card-link" href="https://github.com/yodabytz/Scout">View Scout on GitHub</a>
           </div>
-        </article>
-        <article class="mini-card">
-          <h3>macOS Apple silicon <small>v0.1.8 source / binary pending</small></h3>
-          <p>The ARM64 CMake preset and shared source are included, but a native Silicon bundle is not published until it has been built and verified on an Apple silicon host.</p>
-          <span class="download-status">Native build pending verification</span>
         </article>
         <article class="mini-card">
           <h3>macOS Catalina Intel <small>v0.1.8 source / binary pending</small></h3>
