@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carisso 0.2.0 — Desktop Image Viewer | Cerberix</title>
+  <meta name="description" content="Open one photo and browse the entire folder. Review, compare and crop photos offline with Carisso for Intel Mac and Linux." />
+  <link rel="canonical" href="https://cerberix.org/extras/carisso/" />
+  <meta property="og:title" content="Carisso — Open one. Browse them all." />
+  <meta property="og:description" content="Browse a folder, choose your best shots and save cropped copies offline." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cerberix.org/extras/carisso/" />
+  <meta property="og:image" content="https://cerberix.org/extras/carisso/viewer.png" />
+  <meta property="og:image:alt" content="Carisso showing the filmstrip and image inspector" />
+  <meta name="theme-color" content="#222436" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css?v=20261215-scout" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="nav">
+    <a class="brand" href="/"><span class="brand-name">Cerberix</span></a>
+    <nav class="nav-links">
+      <a href="/#features">Features</a>
+      <a href="/#screenshots">Screenshots</a>
+      <a href="/extras/">Extras</a>
+      <a href="/blog/">Blog</a>
+      <a href="#shortcuts">Shortcuts</a>
+      <a class="nav-cta" href="#availability">Platforms</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="crumbs"><a href="/">Home</a> / <a href="/extras/">Extras</a> / Carisso</div>
+      <div class="eyebrow">Carisso 0.2.0 &middot; Image viewer</div>
+      <h1 style="display:flex;align-items:center;gap:.35em"><img src="/extras/carisso/icon.png" alt="" width="256" height="256" style="width:1.55em;height:auto">Carisso</h1>
+      <p><strong>Open one. Browse them all.</strong> Open a photo in Finder or your file manager, then press the left and right arrows to browse the rest of the folder. Carisso works offline without an account, an import step or a catalog.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#features">Explore Carisso</a>
+        <a class="btn btn-ghost" href="#availability">Platforms and formats</a>
+        <a class="btn btn-ghost" href="#shortcuts">Keyboard shortcuts</a>
+      </div>
+    </section>
+
+    <a class="shot" href="viewer.png">
+      <img src="viewer.png" width="1100" height="720" alt="Carisso in dark mode showing a sunset illustration, a filmstrip with a favorite selected, and the histogram and file details on the right" />
+    </a>
+
+    <section id="features" class="features">
+      <div class="section-head"><h2>From a folder to a shortlist</h2></div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon icon-desktop">Browse</div>
+          <h3>Pick up where you left off</h3>
+          <p>Carisso loads nearby photos in the background and sorts numbered filenames in natural order. Switch between the filmstrip and grid, or open the folder sidebar to visit another shoot. Launching Carisso on its own resumes the last image by default.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-tools">Review</div>
+          <h3>Keep, reject or skip</h3>
+          <p>Click the flag to start Review Mode. Mark a photo and advance automatically, then filter the folder to see just your keepers. Rejecting a photo leaves it on disk. You can review the rejected files before confirming a move to Trash.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-guard">Compare</div>
+          <h3>Choose between close shots</h3>
+          <p>Compare two to four photos with synchronized zoom and pan. Drag the divider across a pair to check focus. Choose Win + Next to keep your preferred shot on screen while the next candidate loads.</p>
+        </article>
+      </div>
+      <div class="mini-grid">
+        <article class="mini-card">
+          <h3>Crop a copy</h3>
+          <p>Choose a ratio or set exact pixel dimensions. The crop tool uses full-resolution pixels and suggests a new filename by default. You can also rotate, resize and export batches of images.</p>
+        </article>
+        <article class="mini-card">
+          <h3>Keep your ratings local</h3>
+          <p>Favorites, tags and review decisions stay in a local database. Private browsing skips session history and disk thumbnails. Marks you deliberately save still persist.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="availability" style="padding-top:0">
+      <div class="section-head">
+        <h2>Platforms and formats</h2>
+        <p>Carisso 0.2.0 is in testing. Public downloads are not yet available.</p>
+      </div>
+      <div class="mini-grid">
+        <article class="mini-card">
+          <h3>Intel Mac</h3>
+          <p>Tested on macOS Monterey 12.7.6 with JPEG, PNG, BMP, WebP and TIFF. Additional formats, including HEIC and camera RAW, depend on Apple ImageIO and the camera model. Apple Silicon remains unverified.</p>
+        </article>
+        <article class="mini-card">
+          <h3>Ubuntu 24.04</h3>
+          <p>Tested on x86-64 with Qt 6. JPEG, PNG and BMP work with the base image handlers. WebP and TIFF use additional image plugins. This build does not include a camera RAW decoder.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="shortcuts" style="padding-top:0">
+      <div class="section-head"><h2>Keyboard shortcuts</h2></div>
+      <div class="mini-grid">
+        <article class="mini-card">
+          <h3>While browsing</h3>
+          <p><kbd>←</kbd> / <kbd>→</kbd> Previous / next image<br />
+            <kbd>D</kbd> Folder sidebar &middot; <kbd>B</kbd> Thumbnail grid<br />
+            <kbd>T</kbd> Filmstrip &middot; <kbd>I</kbd> Image information<br />
+            <kbd>F</kbd> Full screen &middot; <kbd>Tab</kbd> Hide or show controls</p>
+        </article>
+        <article class="mini-card">
+          <h3>Review and compare</h3>
+          <p><kbd>K</kbd> Keep &middot; <kbd>X</kbd> Reject &middot; <kbd>U</kbd> Clear decision<br />
+            <kbd>C</kbd> Compare photos<br />
+            <kbd>Space</kbd> Switch between two photos in comparison<br />
+            <kbd>1</kbd> Actual size &middot; <kbd>0</kbd> Fit to window</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="foot-row">
+      <div class="foot-brand"><span>Cerberix Linux</span></div>
+      <div class="foot-links">
+        <a href="/extras/">Extras</a>
+        <a href="/blog/">Blog</a>
+        <a href="/release-notes/">Release notes</a>
+        <a href="mailto:hello@cerberix.org">Contact</a>
+      </div>
+    </div>
+    <div class="foot-sub">© 2026 Cerberix &middot; Carisso is built with Qt and C++20</div>
+  </footer>
+</body>
+</html>
