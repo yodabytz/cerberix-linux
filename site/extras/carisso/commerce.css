@@ -1,0 +1,47 @@
+.carisso-offer {
+  --payment-blue: #365de5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .55rem 1.65rem;
+  align-items: center;
+  max-width: 47rem;
+  margin: 1.35rem 0;
+  padding: .95rem 1.15rem;
+  background: var(--bg-raised);
+  border: 1px solid var(--border, #444a73);
+  border-inline-start: 3px solid var(--cyan);
+  border-radius: 8px;
+}
+.carisso-offer h2 { margin: 0; font-size: 1rem; color: var(--fg); }
+.carisso-price { display: flex; align-items: baseline; gap: .55rem; flex-wrap: wrap; }
+.carisso-price strong { font-size: clamp(1.55rem, 4vw, 2.15rem); line-height: 1.15; }
+.carisso-price del { color: #a9b8de; font-size: 1.05rem; }
+.carisso-offer .carisso-price-note { color: #a9b8de; font-size: .9rem; margin: .3rem 0 0; }
+.carisso-actions { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+.carisso-actions form { margin: 0; }
+.carisso-actions .btn, .carisso-panel .btn { min-height: 44px; }
+.carisso-actions .carisso-buy, .carisso-panel .carisso-buy {
+  background: var(--payment-blue, #365de5); color: white; border-color: transparent;
+}
+.carisso-actions .carisso-buy:hover, .carisso-panel .carisso-buy:hover { background: #2b49bf; color: white; }
+.carisso-details { grid-column: 1 / -1; font-size: .9rem; }
+.carisso-details p { margin: .4rem 0; }
+.carisso-details summary { cursor: pointer; }
+.carisso-panel { max-width: 44rem; margin: 0 auto; padding: clamp(1rem, 5vw, 3rem) 1rem; }
+.carisso-panel h1 { font-size: clamp(1.85rem, 6vw, 3rem); line-height: 1.12; margin: .8rem 0; }
+.carisso-panel p { margin: .8rem 0; }
+.carisso-panel .carisso-mark { width: 3.3rem; height: auto; display: block; }
+.carisso-panel label, .carisso-offer label { display: block; font-weight: 600; margin-top: .65rem; }
+.carisso-panel input, .carisso-offer input:not([type=hidden]), .carisso-panel textarea {
+  color: var(--fg); background: var(--bg); border: 1px solid var(--border, #777fa7);
+  padding: .62rem .75rem; border-radius: 5px; font: inherit; min-height: 44px; max-width: 100%;
+}
+.carisso-panel textarea { width: 100%; min-height: 6.5rem; font-family: var(--font-mono, monospace); }
+.carisso-panel :focus-visible, .carisso-offer :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.carisso-links { display: flex; gap: .7rem 1.2rem; flex-wrap: wrap; margin-top: 1rem; }
+.carisso-panel a:not(.btn), .carisso-offer a:not(.btn) { text-decoration: underline; }
+@media (max-width: 640px) {
+  .carisso-offer { grid-template-columns: 1fr; padding: .85rem; }
+  .carisso-actions form { flex-shrink: 0; }
+}
+.device-row { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; padding:.7rem 0; }
