@@ -45,3 +45,9 @@
   .carisso-actions form { flex-shrink: 0; }
 }
 .device-row { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; padding:.7rem 0; }
+#purchase { scroll-margin-top: 6rem; }
+#purchase .carisso-actions { display: grid; grid-template-columns: minmax(0,1fr); }
+#purchase .carisso-actions .btn { width: 100%; white-space: normal; text-align: center; justify-content: center; }
+@media (max-width: 760px) {
+  #purchase { grid-template-columns: minmax(0,1fr); }
+}
